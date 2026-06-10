@@ -1,0 +1,53 @@
+.photon-smart-chip,
+.photon-smart-chip * {
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.photon-autofill-flash {
+  transform-origin: center center !important;
+  animation: photon-autofill-pop 240ms cubic-bezier(.18, .95, .28, 1) !important;
+  will-change: transform !important;
+}
+
+@keyframes photon-autofill-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  46% {
+    transform: scale(1.14);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photon-autofill-flash {
+    animation: none !important;
+  }
+}
+
+.photon-smart-chip {
+  position: absolute !important;
+  z-index: 2147483647 !important;
+  min-height: 30px !important;
+  padding: 0 10px !important;
+  border: 1px solid rgb(85 217 138 / 55%) !important;
+  border-radius: 8px !important;
+  background: #07120d !important;
+  color: #eafff1 !important;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 28%) !important;
+  cursor: pointer !important;
+}
+
+.photon-smart-chip:disabled {
+  opacity: 0.7 !important;
+  cursor: progress !important;
+}
+
