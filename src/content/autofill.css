@@ -1,0 +1,25 @@
+.photon-autofill-flash {
+  transform-origin: center center !important;
+  animation: photon-autofill-pop 240ms cubic-bezier(.18, .95, .28, 1) !important;
+  will-change: transform !important;
+}
+
+@keyframes photon-autofill-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  46% {
+    transform: scale(1.14);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photon-autofill-flash {
+    animation: none !important;
+  }
+}
