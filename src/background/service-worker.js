@@ -99,7 +99,7 @@ async function handleMessage(message, sender = {}) {
   if (!isPhotonPage(sender)) throw new Error("Not allowed.");
   if (message?.type === "PHOTON_PING_LOCK_SYNC") {
     await refreshLock({ force: true });
-    return { lockSyncReady: true, version: 7 };
+    return { lockSyncReady: true, version: 8 };
   }
   if (message?.type === "DRIVE_GET_STATUS") return { status: await getDriveStatus() };
 
