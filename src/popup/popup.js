@@ -157,10 +157,10 @@ function bindEvents() {
     }
     showSettingsPanel(button.dataset.settingsPanel);
   }));
-  $("#portfolioLink").addEventListener("click", (event) => {
+  $$(".info-link").forEach((link) => link.addEventListener("click", (event) => {
     event.preventDefault();
-    openExternalUrl(event.currentTarget.href);
-  });
+    openExternalUrl(link.href);
+  }));
   $("#settingsPanelBack").addEventListener("click", () => showSettingsPanel("menu"));
   $("#settingsView").addEventListener("change", handleSettingsAutoSave);
   $("#settingsView").addEventListener("input", handleSettingsAutoInput);
@@ -424,6 +424,9 @@ function updateDashboardEmptyState() {
   const hasAccounts = state.accounts.length > 0;
   const hasVisibleAccounts = visibleAccounts.length > 0;
   const isFilteredEmpty = hasAccounts && !hasVisibleAccounts;
+  // Nothing to search without accounts. A search without results keeps the box, so it can be cleared.
+  $("#searchToolbar").classList.toggle("is-hidden", !hasAccounts);
+  if (!hasAccounts) $("#searchInput").value = "";
   $("#emptyState").classList.toggle("is-hidden", hasVisibleAccounts);
   $("#emptyStateTitle").textContent = isFilteredEmpty ? "No accounts found" : "No accounts added";
   $("#emptyStateText").classList.toggle("is-hidden", isFilteredEmpty);
@@ -1516,7 +1519,7 @@ function connectToWorker() {
 function checkWorkerVersion() {
   chrome.runtime?.sendMessage?.({ type: "PHOTON_PING_LOCK_SYNC" })
     .then((response) => {
-      if (response?.ok && response.version !== 7) chrome.runtime.reload();
+      if (response?.ok && response.version !== 8) chrome.runtime.reload();
     })
     .catch(() => {});
 }
