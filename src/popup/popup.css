@@ -1,0 +1,2464 @@
+/* Every screen behind the code page: lock, add account, transfer, settings.
+ *
+ * The code page (code-page.css) is the design reference. The colours, fonts, header,
+ * card, field and icon values below are copied from it, so change them in both files.
+ * popup.js enables one of the two sheets at a time (syncViewStyles).
+ *
+ * Pattern: 69px header, 18px side margins, separate cards 11px round with a soft shadow,
+ * 20px line icons in the muted colour, 34px controls inside cards, 42px fields and form buttons.
+ * See .tastemaker/style-lock.md */
+
+/* ------------------------------------------------- tokens (from code-page.css) */
+
+:root {
+  --popup-width: 440px;
+  --popup-height: 597px;
+
+  /* Every input box, button and dropdown. Same as the code page's search box. */
+  --control-height: 42px;
+
+  /* Input boxes and dropdowns: pure black in both dark themes, pure white in light. */
+  --field: #000000;
+
+  --accent: #66e3a1;
+  --accent-rgb: 102 227 161;
+  --bg: #111312;
+  --panel: #181b1a;
+  --panel-strong: #202522;
+  --text: #f4f7f4;
+  --muted: #9ba8a1;
+  --border: #2b332f;
+  --danger: #ff716b;
+  --warning: #ffc861;
+  --theme-contrast-icon-ring: #ffffff;
+  --shadow: 0 20px 60px rgb(0 0 0 / 34%);
+
+  /* Accent dark enough to read as text; only light mode needs a different value. */
+  --accent-text: var(--accent);
+
+  /* Buttons, on every screen. The first two match the code page's buttons. */
+  --button-text: #06140d;
+  --button-hover: color-mix(in srgb, var(--accent) 86%, #000);
+
+  /* Hover, on every screen: options, menus and secondary buttons. */
+  --hover: rgb(var(--accent-rgb) / 10%);
+  --hover-border: rgb(var(--accent-rgb) / 45%);
+  --font-ui: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-card: Roboto, Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f6f8f7;
+  --panel: #ffffff;
+  --panel-strong: #ffffff;
+  --field: #ffffff;
+  --text: #122019;
+  --muted: #64746b;
+  --border: #dce7e1;
+  --danger: #bd2a26;
+  --warning: #975a00;
+  --theme-contrast-icon-ring: #000000;
+  --shadow: 0 16px 48px rgb(28 66 48 / 14%);
+  --accent-text: color-mix(in srgb, var(--accent) 66%, #000);
+  --button-text: #ffffff;
+  color-scheme: light;
+}
+
+:root[data-theme="amoled"] {
+  --bg: #000000;
+  --panel: #050706;
+  --panel-strong: #0b0f0d;
+  --text: #f7fff9;
+  --muted: #91a098;
+  --border: #3d4842;
+  --shadow: 0 18px 56px rgb(0 0 0 / 70%);
+}
+
+/* ------------------------------------------------------------------------ base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  scrollbar-width: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Selected text in an input box uses the theme colour. */
+input::selection,
+textarea::selection {
+  background: rgb(var(--accent-rgb) / 32%);
+  color: var(--text);
+}
+
+/* Text shown as dots cannot be selected. popup.js also blocks double-click and Ctrl+A. */
+input[type="password"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input[type="password"]::selection {
+  background: transparent;
+  color: var(--text);
+}
+
+html,
+body {
+  width: var(--popup-width);
+  height: var(--popup-height);
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* No single word left alone on the last line. */
+p,
+.setting-help,
+.info-row span,
+.notice span {
+  text-wrap: pretty;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+:where(button) {
+  border: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+img {
+  display: block;
+}
+
+svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------- header (same box as the code page) */
+
+.shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: var(--popup-height);
+}
+
+.shell.is-locked {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.shell.is-locked .topbar,
+.shell.is-locked .action-footer {
+  display: none;
+}
+
+/* Equal side columns keep the page title in the middle of the popup. */
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  align-items: center;
+  height: 69px;
+  padding: 18px 18px 11px;
+  background: var(--bg);
+}
+
+.brand {
+  grid-column: 2;
+  min-width: 0;
+  text-align: center;
+}
+
+.brand-mark,
+#tabContext {
+  display: none;
+}
+
+.brand h1 {
+  overflow: hidden;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-actions {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  justify-self: end;
+  gap: 6px;
+}
+
+.icon-button {
+  display: grid;
+  flex: 0 0 34px;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  transition: color 150ms ease, transform 90ms ease;
+}
+
+.icon-button:hover:not(:disabled),
+.icon-button.is-active {
+  color: var(--accent);
+}
+
+.icon-button.danger-icon:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.icon-button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+/* The arrow lines up with the left edge of the cards. */
+.back-button {
+  grid-column: 1;
+  justify-self: start;
+  margin: 0 4px 0 -11px;
+}
+
+main#appView {
+  position: relative;
+  overflow: hidden auto;
+  padding: 3px 18px 18px;
+}
+
+.view {
+  min-height: 100%;
+}
+
+/* ----------------------------------------------------------------------- cards */
+
+.settings-menu,
+.settings-panel,
+.list-group {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+}
+
+.list-group > *,
+.list-group-padded,
+.card,
+.manual-advanced,
+.restore-card {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  font-family: var(--font-card);
+}
+
+.list-group-padded > * {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.list-group > .settings-empty {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.list-group-padded {
+  padding: 14px;
+}
+
+.list-row,
+.setting-row,
+.settings-list .settings-row,
+.preview-item {
+  min-height: 54px;
+  padding: 7px 12px 7px 14px;
+}
+
+.list-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  color: var(--text);
+  text-align: left;
+  transition: border-color 150ms ease;
+}
+
+.row-icon,
+.row-chevron {
+  color: var(--muted);
+  transition: color 150ms ease;
+}
+
+.row-chevron {
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+}
+
+.list-row:hover {
+  border-color: var(--hover-border);
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+}
+
+.list-row:hover .row-icon,
+.list-row:hover .row-chevron {
+  color: var(--accent);
+}
+
+.row-text,
+.setting-text,
+.settings-row-main > div:first-child,
+.restore-card-content,
+.info-row,
+.about-hero > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Card title and second line: same as issuer and account name. */
+.row-title,
+.setting-label,
+.settings-row-main strong,
+.info-row strong,
+.about-hero strong,
+.restore-card strong,
+.preview-item strong,
+.drop-title {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.row-sub,
+.setting-help,
+.settings-row-main span,
+.settings-empty,
+.info-row span,
+.about-hero span,
+.restore-card span,
+.preview-item span,
+.drop-sub,
+.help-text,
+.manual-icon-caption {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.setting-row,
+.settings-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+label.setting-row {
+  cursor: pointer;
+}
+
+.settings-list .settings-row {
+  display: grid;
+  align-items: center;
+}
+
+.settings-row-main strong {
+  white-space: nowrap;
+}
+
+.settings-row-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.settings-empty {
+  padding: 28px 14px;
+  text-align: center;
+}
+
+.info-row {
+  padding: 12px 14px;
+}
+
+.about-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px;
+}
+
+.about-hero img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+
+.preview-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 14px;
+}
+
+.preview-item input {
+  grid-row: span 2;
+  align-self: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* --------------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--control-height);
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 90ms ease;
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-block,
+.modal-actions .btn,
+.inline-form .btn {
+  height: var(--control-height);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--button-text);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--button-hover);
+}
+
+.btn-secondary,
+.btn-ghost {
+  border-color: rgb(var(--accent-rgb) / 32%);
+  background: var(--panel);
+  color: var(--accent-text);
+}
+
+.btn-secondary:hover:not(:disabled),
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--hover-border);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+
+/* The secondary button in red. */
+.btn-danger {
+  border-color: color-mix(in srgb, var(--danger) 32%, transparent);
+  background: var(--panel);
+  color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 10%, var(--panel));
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.button-stack {
+  display: grid;
+  gap: 8px;
+}
+
+.button-row,
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* ---------------------------------------------- fields (same as the search box) */
+
+:where(input:not([type="checkbox"]):not([type="file"]), textarea, .field-button, .custom-select-button) {
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text);
+  font-size: 14.5px;
+  transition: border-color 150ms ease;
+}
+
+:where(textarea) {
+  height: auto;
+  min-height: var(--control-height);
+  padding: 11px 12px;
+  line-height: 1.35;
+  resize: none;
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+:where(input:not([type="checkbox"]), textarea, .field-button, .custom-select-button):hover {
+  border-color: var(--hover-border);
+}
+
+:where(input:not([type="checkbox"]), textarea):focus,
+:where(.field-button, .custom-select-button):focus-visible,
+.custom-select.is-open .custom-select-button {
+  outline: 0;
+  border-color: var(--accent);
+}
+
+.field-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.field-optional::before {
+  content: "· ";
+}
+
+.settings-panel > .field {
+  margin: 4px 0;
+}
+
+.field-affix {
+  position: relative;
+}
+
+.field-affix input {
+  padding-right: 44px;
+}
+
+.field-affix .icon-button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+.reveal-button .eye-closed,
+.reveal-button.is-visible .eye-open {
+  display: none;
+}
+
+.reveal-button.is-visible .eye-closed {
+  display: block;
+}
+
+.field-button,
+.custom-select-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+
+.field-button:not(.has-value) {
+  color: var(--muted);
+}
+
+.field-button svg,
+.custom-select-button svg,
+.manual-advanced summary svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.custom-select-button svg,
+.manual-advanced summary svg {
+  transition: rotate 150ms ease;
+}
+
+.custom-select.is-open .custom-select-button svg,
+.manual-advanced[open] summary svg {
+  rotate: 180deg;
+}
+
+.form-error {
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.form-error:empty {
+  display: none;
+}
+
+.inline-form {
+  display: flex;
+  gap: 8px;
+}
+
+.inline-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.mono-input {
+  font-size: 13.5px;
+  word-break: break-all;
+}
+
+/* Generated by popup.js from every <select>. */
+.native-select-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.custom-select {
+  position: relative;
+  min-width: 0;
+}
+
+.custom-select-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.setting-row .custom-select {
+  flex: 0 0 160px;
+}
+
+.setting-row .custom-select-button {
+  height: var(--control-height);
+  padding: 0 8px 0 11px;
+  font-size: 13.5px;
+}
+
+.custom-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  display: none;
+  min-width: 100%;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 34%);
+}
+
+.custom-select.is-open .custom-select-menu {
+  display: grid;
+  gap: 2px;
+}
+
+.custom-select.opens-up .custom-select-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.custom-select-menu button,
+.manual-group-option {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13.5px;
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.custom-select-menu button:hover,
+.custom-select-menu button[aria-selected="true"],
+.manual-group-option:hover,
+.manual-group-option.is-selected {
+  background: var(--hover);
+  color: var(--accent-text);
+}
+
+/* Native checkbox drawn as a switch. */
+.switch {
+  position: relative;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--muted) 45%, var(--panel));
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  content: "";
+  transition: translate 150ms ease;
+}
+
+.switch:checked {
+  background: var(--accent);
+}
+
+.switch:checked::after {
+  translate: 16px 0;
+}
+
+:root:not([data-theme="light"]) .switch:checked::after {
+  background: #06140d;
+}
+
+/* -------------------------------------------------------------------- transfer */
+
+.transfer-view {
+  display: flex;
+  flex-direction: column;
+}
+
+.transfer-panel {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.transfer-qr {
+  width: 232px;
+  height: 232px;
+  margin-top: 6px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: #ffffff;
+  box-shadow: var(--shadow);
+}
+
+.transfer-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: none;
+}
+
+.transfer-issuer {
+  margin-top: 6px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.transfer-help {
+  max-width: 300px;
+  color: var(--muted);
+}
+
+.view-actions {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 11px 14px;
+  border: 1px solid rgb(var(--accent-rgb) / 35%);
+  border-radius: 11px;
+  background: rgb(var(--accent-rgb) / 9%);
+  font-size: 13px;
+  text-align: left;
+}
+
+.notice svg {
+  color: var(--accent-text);
+}
+
+.notice-warning {
+  border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+}
+
+.notice-warning svg {
+  color: var(--warning);
+}
+
+/* ---------------------------------------------------------------- add / import */
+
+.import-panel,
+.manual-entry-form {
+  display: grid;
+  gap: 14px;
+}
+
+.manual-icon-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+/* The account card icon, enlarged: same ring, gap and disc proportions (user request). */
+.manual-icon-button {
+  --manual-icon-bg: #55d18d;
+  --avatar-ring: 84px;
+  --avatar-disc: 64px;
+  --avatar-gap: 7px;
+  --avatar-letter: 30px;
+  --avatar-arrow: 28px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--avatar-ring);
+  height: var(--avatar-ring);
+  padding: var(--avatar-gap);
+  border: 3px solid var(--manual-icon-bg);
+  border-radius: 50%;
+  background: linear-gradient(var(--manual-icon-bg), var(--manual-icon-bg)) content-box, var(--panel);
+  color: #ffffff;
+  font-family: var(--font-card);
+}
+
+.manual-icon-button.has-custom-icon {
+  background: var(--panel);
+}
+
+.manual-icon-initial {
+  display: block;
+  font-size: var(--avatar-letter);
+  font-weight: 700;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+@supports not (text-box: trim-both cap alphabetic) {
+  .manual-icon-initial {
+    transform: translateY(-0.06em);
+  }
+}
+
+.manual-icon-image {
+  width: var(--avatar-disc);
+  height: var(--avatar-disc);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.manual-icon-hover {
+  position: absolute;
+  inset: var(--avatar-gap);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 45%);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.manual-icon-button:hover .manual-icon-hover,
+.manual-icon-button:focus-visible .manual-icon-hover {
+  opacity: 1;
+}
+
+/* No letter yet: show the upload arrow on the plain disc. */
+.manual-icon-button:not(.has-custom-icon):has(.manual-icon-initial:empty) .manual-icon-hover {
+  background: none;
+  opacity: 1;
+}
+
+.manual-icon-file {
+  display: none;
+}
+
+.manual-advanced summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.manual-advanced summary::-webkit-details-marker {
+  display: none;
+}
+
+.manual-advanced-grid,
+.pin-entry-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.manual-advanced-grid {
+  padding: 2px 14px 14px;
+}
+
+.pin-save-button {
+  grid-column: 1 / -1;
+}
+
+.manual-group-options {
+  display: grid;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.manual-group-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  font-size: 14.5px;
+}
+
+.manual-group-option svg {
+  visibility: hidden;
+}
+
+.manual-group-option.is-selected svg {
+  visibility: visible;
+}
+
+.manual-group-empty {
+  padding: 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.drop-zone {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-height: 160px;
+  padding: 14px;
+  border: 1px dashed rgb(var(--accent-rgb) / 72%);
+  border-radius: 11px;
+  background: rgb(var(--accent-rgb) / 5%);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.drop-zone:hover,
+.drop-zone.is-dragging {
+  background: rgb(var(--accent-rgb) / 11%);
+}
+
+.drop-zone:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.drop-zone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.drop-icon {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 8px;
+  color: var(--accent);
+}
+
+.restore-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 56px;
+  padding: 9px 12px 9px 14px;
+}
+
+.restore-card.is-error {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+.restore-card.is-error span {
+  color: var(--danger);
+}
+
+.scan-frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: #000000;
+}
+
+.scan-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scan-guide {
+  position: absolute;
+  inset: 16%;
+  border: 2px solid var(--accent);
+  border-radius: 11px;
+}
+
+.preview-panel {
+  margin-top: 14px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-heading h2,
+.modal-header h2 {
+  font-size: 16.5px;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------- modals */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  align-items: center;
+  padding: 18px;
+  background: rgb(0 0 0 / 50%);
+}
+
+.modal-panel {
+  display: grid;
+  gap: 12px;
+  max-height: 100%;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+}
+
+/* ------------------------------------------------------------------------ lock */
+
+.locked-panel {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 22px;
+  padding: 65px 18px 73px;
+}
+
+.locked-brand {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.locked-brand img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.locked-brand strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+
+.locked-brand span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.lock-hero {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.lock-image {
+  width: 105px;
+  height: 105px;
+  margin-bottom: 12px;
+  object-fit: contain;
+}
+.lock-hero h2 {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.pin-form {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+}
+
+/* Bigger PIN dots with a normal-size cursor, both on the same centre line.
+   "Photon PIN dots" holds only the dot character, scaled up to 165%. Its centre then sits
+   0.54em above the baseline (Verdana). The cursor takes its size and position from the font
+   that supplies the space character, so "Photon PIN cursor" holds only that: 1.33em tall
+   (as in the normal font) and centred at the same 0.54em. */
+@font-face {
+  font-family: "Photon PIN dots";
+  src: local("Verdana"), local("DejaVu Sans"), local("Segoe UI"), local("Arial"), local("Helvetica Neue"), local("Roboto");
+  size-adjust: 165%;
+  ascent-override: 40%;
+  descent-override: 5%;
+  line-gap-override: 0%;
+  unicode-range: U+2022;
+}
+
+@font-face {
+  font-family: "Photon PIN cursor";
+  src: local("Verdana"), local("DejaVu Sans"), local("Segoe UI"), local("Arial"), local("Helvetica Neue"), local("Roboto");
+  ascent-override: 120.5%;
+  descent-override: 12.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0020;
+}
+
+#pinInput[type="password"]:not(:placeholder-shown),
+#settingsPin[type="password"]:not(:placeholder-shown),
+#settingsPinConfirm[type="password"]:not(:placeholder-shown) {
+  font-family: "Photon PIN cursor", "Photon PIN dots", var(--font-ui);
+  letter-spacing: 2px;
+}
+
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.or-divider::before,
+.or-divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  content: "";
+}
+
+.pin-form:has(#biometricUnlock.is-hidden) .or-divider,
+.pin-form.is-biometric-only .unlock-input-row,
+.pin-form.is-biometric-only .unlock-button,
+.pin-form.is-biometric-only .or-divider {
+  display: none;
+}
+
+.pin-form.is-biometric-only .biometric-icon-button {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--button-text);
+}
+
+/* -------------------------------------------------------------- footer and toast */
+
+.action-footer {
+  display: none;
+}
+
+.action-footer:has(> :not(.is-hidden)) {
+  display: block;
+  padding: 12px 18px 18px;
+  background: var(--bg);
+}
+
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 9999;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(120%);
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast.is-error {
+  background: #ff716b;
+  color: #210000;
+}
+
+/* Keep the message clear of a button at the bottom of the screen. */
+body:has(#manualHeaderSave:not(.is-hidden)) .toast,
+body:has(#transferView:not(.is-hidden)) .toast {
+  bottom: 72px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+  }
+}
+
+/* --------------------------------------- compact width (same as the code page) */
+
+@media (max-width: 380px) {
+  .topbar {
+    padding: 18px 12px 11px;
+  }
+
+  main#appView {
+    padding: 3px 12px 12px;
+  }
+
+  /* Same place as the code page logo. */
+  .locked-brand {
+    left: 12px;
+  }
+
+  .manual-icon-button {
+    --avatar-ring: 76px;
+    --avatar-disc: 58px;
+    --avatar-gap: 6px;
+    --avatar-letter: 27px;
+    --avatar-arrow: 25px;
+  }
+
+  .action-footer:has(> :not(.is-hidden)) {
+    padding: 12px;
+  }
+
+  .setting-row .custom-select {
+    flex-basis: 140px;
+  }
+}
+
+/* =================================================================== settings
+ * The first Settings design, restored at the user's request: joined lists under
+ * headings, icon boxes, short descriptions, solid main button. Used by
+ * Settings and Add account. The header, page background, card colour, text and border
+ * colours still come from the code page. */
+
+:is(#settingsView, #importView) {
+  --switch-off: var(--surface-3);
+  --switch-knob: var(--text-2);
+  --surface-1: var(--panel);
+  --surface-2: #202522;
+  --surface-3: #2a312d;
+  --border-input: #5e6a64;
+  --text-2: #a5b2ab;
+  --text-3: #87948d;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 120ms;
+  --scrim: rgb(0 0 0 / 56%);
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 45%), 0 2px 6px rgb(0 0 0 / 30%);
+}
+
+:root[data-theme="light"] :is(#settingsView, #importView) {
+  --switch-off: #b3beb8;
+  --switch-knob: #ffffff;
+  --surface-2: #eaeeec;
+  --surface-3: #dfe5e2;
+  --border-input: #c5d1cb;
+  --text-2: #4f5e56;
+  --text-3: #5f6d65;
+  --scrim: rgb(15 25 20 / 36%);
+  --shadow-float: 0 12px 32px rgb(20 40 30 / 16%), 0 2px 6px rgb(20 40 30 / 10%);
+}
+
+:root[data-theme="amoled"] :is(#settingsView, #importView) {
+  --surface-2: #111413;
+  --surface-3: #191d1b;
+  --border-input: #56625b;
+  --text-2: #9aa8a0;
+  --text-3: #7c8981;
+}
+
+/* Undo the shared card rules that this design does not use. */
+/* Same size and line thickness as the code page's header icons (user request). */
+:is(#settingsView, #importView) svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+
+:is(#settingsView, #importView) .settings-menu,
+:is(#settingsView, #importView) .list-group {
+  display: block;
+}
+
+:is(#settingsView, #importView) .list-group > :where(:not(.btn)),
+:is(#settingsView, #importView) .list-group-padded,
+:is(#settingsView, #importView) .restore-card,
+:is(#settingsView, #importView) .modal-panel {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: inherit;
+}
+:is(#settingsView, #importView) .btn {
+  --btn-h: var(--control-height);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--btn-h);
+  padding: 0 14px;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--r-md);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    color var(--t-fast) ease,
+    transform 90ms ease;
+}
+
+:is(#settingsView, #importView) .btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+:is(#settingsView, #importView) .btn-sm {
+  --btn-h: var(--control-height);
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+}
+
+:is(#settingsView, #importView) .btn-sm svg {
+  width: 14px;
+  height: 14px;
+}
+
+:is(#settingsView, #importView) .btn-block {
+  --btn-h: var(--control-height);
+  width: 100%;
+}
+
+:is(#settingsView, #importView) .btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:is(#settingsView, #importView) .btn:disabled {
+  opacity: 0.45;
+}
+
+:is(#settingsView, #importView) .button-stack {
+  display: grid;
+  gap: 8px;
+}
+
+:is(#settingsView, #importView) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"])),
+:is(#settingsView, #importView) :where(textarea) {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--r-md);
+  background: var(--field);
+  color: var(--text);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+
+:is(#settingsView, #importView) :where(textarea) {
+  min-height: 40px;
+  padding: 10px 12px;
+  resize: none;
+  line-height: 1.45;
+}
+
+:is(#settingsView, #importView) input::placeholder,
+:is(#settingsView, #importView) textarea::placeholder {
+  color: var(--text-3);
+  opacity: 1;
+}
+
+:is(#settingsView, #importView) :where(input:not([type="checkbox"])):focus,
+:is(#settingsView, #importView) :where(textarea):focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+:is(#settingsView, #importView) input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+:is(#settingsView, #importView) input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+:is(#settingsView, #importView) .field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+:is(#settingsView, #importView) .field-label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:is(#settingsView, #importView) .field-optional {
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+:is(#settingsView, #importView) .field-stack {
+  display: grid;
+  gap: 14px;
+}
+
+:is(#settingsView, #importView) .form-error {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+:is(#settingsView, #importView) .form-error:empty {
+  display: none;
+}
+
+:is(#settingsView, #importView) .inline-form {
+  display: flex;
+  gap: 8px;
+}
+
+:is(#settingsView, #importView) .inline-form input {
+  flex: 1;
+}
+
+:is(#settingsView, #importView) .inline-form .btn {
+  height: var(--control-height);
+}
+
+:is(#settingsView, #importView) .switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--switch-off);
+  cursor: pointer;
+  transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease;
+}
+
+:is(#settingsView, #importView) .switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--switch-knob);
+  content: "";
+  transition: translate 160ms var(--ease-out), background-color var(--t-fast) ease;
+}
+
+:is(#settingsView, #importView) .switch:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+:is(#settingsView, #importView) .switch:checked::after {
+  background: var(--button-text);
+  translate: 16px 0;
+}
+
+:is(#settingsView, #importView) .native-select-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+:is(#settingsView, #importView) .custom-select {
+  position: relative;
+  min-width: 0;
+}
+
+:is(#settingsView, #importView) .custom-select-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--r-md);
+  background: var(--field);
+  color: var(--text);
+  font-size: 13.5px;
+  text-align: left;
+  transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease;
+}
+
+:is(#settingsView, #importView) .custom-select-button span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+:is(#settingsView, #importView) .custom-select-button svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+  transition: rotate 160ms var(--ease-out);
+}
+
+:is(#settingsView, #importView) input:not([type="checkbox"]):hover:not(:focus),
+:is(#settingsView, #importView) .custom-select-button:hover {
+  border-color: var(--hover-border);
+}
+
+:is(#settingsView, #importView) .custom-select-button:hover,
+:is(#settingsView, #importView) .custom-select.is-open .custom-select-button {
+  border-color: var(--hover-border);
+  background: color-mix(in srgb, var(--accent) 10%, var(--field));
+}
+
+:is(#settingsView, #importView) .custom-select-button:hover svg,
+:is(#settingsView, #importView) .custom-select.is-open .custom-select-button svg {
+  color: var(--accent);
+}
+
+:is(#settingsView, #importView) .custom-select.is-open .custom-select-button,
+:is(#settingsView, #importView) .custom-select-button:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+:is(#settingsView, #importView) .custom-select.is-open .custom-select-button svg {
+  rotate: 180deg;
+}
+
+:is(#settingsView, #importView) .custom-select-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 40;
+  display: none;
+  min-width: 100%;
+  max-height: 232px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-float);
+}
+
+:is(#settingsView, #importView) .custom-select.is-open .custom-select-menu {
+  display: grid;
+  gap: 0;
+}
+
+:is(#settingsView, #importView) .custom-select-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: 13.5px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+:is(#settingsView, #importView) .custom-select-menu button:hover {
+  background: var(--hover);
+  color: var(--accent-text);
+}
+
+:is(#settingsView, #importView) .custom-select-menu button[aria-selected="true"] {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+:is(#settingsView, #importView) .custom-select-menu button[aria-selected="true"]::after {
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--accent);
+  content: "";
+}
+
+:is(#settingsView, #importView) .list-heading {
+  margin: 18px 4px 6px;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:is(#settingsView, #importView) .settings-menu > .list-heading:first-child,
+:is(#settingsView, #importView) .settings-panel > .list-heading:first-child {
+  margin-top: 0;
+}
+
+:is(#settingsView, #importView) .list-group {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+}
+
+:is(#settingsView, #importView) .list-group > * + :where(:not(.btn)) {
+  border-top: 1px solid var(--border);
+}
+
+:is(#settingsView, #importView) .list-group > :first-child {
+  border-top-left-radius: calc(var(--r-lg) - 1px);
+  border-top-right-radius: calc(var(--r-lg) - 1px);
+}
+
+:is(#settingsView, #importView) .list-group > :last-child {
+  border-bottom-left-radius: calc(var(--r-lg) - 1px);
+  border-bottom-right-radius: calc(var(--r-lg) - 1px);
+}
+
+:is(#settingsView, #importView) .list-group-padded {
+  padding: 14px;
+}
+
+:is(#settingsView, #importView) .list-group-padded > * + :where(:not(.btn)) {
+  border-top: 0;
+}
+
+:is(#settingsView, #importView) .list-group + .list-group {
+  margin-top: 10px;
+}
+
+:is(#settingsView, #importView) .list-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 12px 10px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  transition: background-color var(--t-fast) ease;
+}
+
+/* One line between options in the same section (user request). */
+:is(#settingsView, #importView) .list-group > * + .list-row {
+  border-top: 1px solid var(--border);
+}
+
+:is(#settingsView, #importView) .list-row:hover {
+  background: var(--hover);
+}
+
+:is(#settingsView, #importView) .list-row:focus-visible {
+  outline-offset: -2px;
+}
+
+:is(#settingsView, #importView) .row-icon {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+:is(#settingsView, #importView) .list-row:hover :is(.row-icon, .row-chevron) {
+  color: var(--accent);
+}
+
+:is(#settingsView, #importView) .row-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+:is(#settingsView, #importView) .row-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:is(#settingsView, #importView) .row-sub {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* In the compact width a long text goes on in a second line instead of being cut off. */
+#settingsMenu .row-sub {
+  line-height: 1.4;
+  white-space: normal;
+}
+
+:is(#settingsView, #importView) .row-chevron {
+  color: var(--muted);
+}
+
+:is(#settingsView, #importView) .drop-zone {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 26px 16px;
+  border: 1.5px dashed var(--border-input);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease;
+}
+
+:is(#settingsView, #importView) .drop-zone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+:is(#settingsView, #importView) .drop-zone:hover,
+:is(#settingsView, #importView) .drop-zone.is-dragging {
+  border-color: var(--accent);
+  background: rgb(var(--accent-rgb) / 7%);
+}
+
+:is(#settingsView, #importView) .drop-zone:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:is(#settingsView, #importView) .drop-icon {
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+
+:is(#settingsView, #importView) .drop-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+:is(#settingsView, #importView) .drop-sub {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+:is(#settingsView, #importView) .modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  align-items: end;
+  background: var(--scrim);
+}
+
+:is(#settingsView, #importView) .modal-panel {
+  display: grid;
+  gap: 14px;
+  max-height: 86%;
+  padding: 16px;
+  border-top: 1px solid var(--border);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-float);
+}
+
+:is(#settingsView, #importView) .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+}
+
+:is(#settingsView, #importView) .modal-header h2 {
+  font-size: 15.5px;
+  font-weight: 650;
+}
+
+:is(#settingsView, #importView) .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+:is(#settingsView, #importView) .settings-view {
+  padding-top: 12px;
+}
+
+:is(#settingsView, #importView) .settings-panel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+:is(#settingsView, #importView) .settings-panel > .list-heading {
+  margin-bottom: -6px;
+}
+
+:is(#settingsView, #importView) .settings-panel > .list-heading:not(:first-child) {
+  margin-top: 8px;
+}
+
+:is(#settingsView, #importView) .setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+:is(#settingsView, #importView) div.setting-row {
+  cursor: default;
+}
+
+:is(#settingsView, #importView) .setting-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+:is(#settingsView, #importView) .setting-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+:is(#settingsView, #importView) .setting-help {
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+:is(#settingsView, #importView) .setting-row .custom-select {
+  flex-shrink: 0;
+  width: 168px;
+}
+
+:is(#settingsView, #importView) .setting-row .custom-select-button {
+  height: var(--control-height);
+  font-size: 13.5px;
+}
+
+:is(#settingsView, #importView) .reset-help {
+  margin-bottom: 12px;
+}
+
+:is(#settingsView, #importView) .pin-entry-row .btn {
+  margin-top: 2px;
+}
+
+:is(#settingsView, #importView) .info-row {
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px;
+}
+
+:is(#settingsView, #importView) .info-row strong {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+:is(#settingsView, #importView) .info-row span {
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+#settingsView .info-row-with-link {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 6px;
+}
+
+/* Same icon, size and place as on the Source code row, with a larger area to click. */
+#settingsView .info-link {
+  display: grid;
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -8px -10px -8px 0;
+  border-radius: var(--r-md);
+  color: var(--muted);
+}
+
+#settingsView .info-link svg {
+  width: 20px;
+  height: 20px;
+}
+
+#settingsView .info-link:hover {
+  color: var(--accent);
+}
+
+:is(#settingsView, #importView) .about-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 4px 4px;
+}
+
+:is(#settingsView, #importView) .about-hero img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+:is(#settingsView, #importView) .about-hero div {
+  display: grid;
+  gap: 2px;
+}
+
+:is(#settingsView, #importView) .about-hero strong {
+  font-size: 15.5px;
+  font-weight: 650;
+}
+
+:is(#settingsView, #importView) .about-hero span {
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+:is(#settingsView, #importView) .settings-list .settings-row {
+  padding: 10px 10px 10px 14px;
+}
+
+:is(#settingsView, #importView) .settings-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+:is(#settingsView, #importView) .settings-row-main > div:first-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+:is(#settingsView, #importView) .settings-row-main strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+:is(#settingsView, #importView) .settings-row-main span,
+:is(#settingsView, #importView) .settings-empty {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+:is(#settingsView, #importView) .settings-empty {
+  padding: 16px 14px;
+  text-align: center;
+}
+
+:is(#settingsView, #importView) .settings-row-actions {
+  display: flex;
+  gap: 6px;
+}
+
+:is(#settingsView, #importView) .notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+:is(#settingsView, #importView) .notice svg {
+  color: var(--text-3);
+}
+
+:is(#settingsView, #importView) .notice-warning {
+  border-color: color-mix(in oklab, var(--warning) 40%, transparent);
+  background: color-mix(in oklab, var(--warning) 9%, transparent);
+  color: var(--text);
+}
+
+:is(#settingsView, #importView) .notice-warning svg {
+  color: var(--warning);
+}
+
+:is(#settingsView, #importView) .restore-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid rgb(var(--accent-rgb) / 40%);
+  border-radius: var(--r-lg);
+  background: rgb(var(--accent-rgb) / 8%);
+}
+
+:is(#settingsView, #importView) .restore-card-content {
+  display: grid;
+  gap: 2px;
+}
+
+:is(#settingsView, #importView) .restore-card strong {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+:is(#settingsView, #importView) .restore-card span {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+:is(#settingsView, #importView) .restore-card.is-error {
+  border-color: color-mix(in oklab, var(--danger) 45%, transparent);
+  background: color-mix(in oklab, var(--danger) 9%, transparent);
+}
+
+:is(#settingsView, #importView) .restore-card.is-error span {
+  color: var(--danger);
+}
+
+/* Fit the shared page frame and controls. */
+:is(#settingsView, #importView).settings-view {
+  padding-top: 0;
+}
+
+/* Every page starts at 68px (user request). Keep any top margin or padding off the first item
+   of a page. */
+main#appView:has(> :is(#settingsView, #importView):not(.is-hidden)) {
+  margin-top: -4px;
+}
+
+/* Pages that open with a box or a picture instead of a small label start 6px lower, at 74px,
+   so they do not sit tight under the title (user request). */
+main#appView:has(
+  > #transferView:not(.is-hidden),
+  > #settingsView:not(.is-hidden) > .settings-panel:not(.is-hidden) > :first-child:not(.list-heading, .field),
+  > #importView:not(.is-hidden) > #importMenu:not(.is-hidden),
+  > #importView:not(.is-hidden) > :is([data-import-panel="image"], [data-import-panel="manual"], [data-import-panel="scan"]):not(.is-hidden)
+) {
+  margin-top: 2px;
+}
+
+:is(#settingsView, #importView) input:not([type="checkbox"]):not([type="file"]) {
+  height: var(--control-height);
+}
+
+:is(#settingsView, #importView) .settings-panel > .field,
+:is(#settingsView, #importView) .notice {
+  margin: 0;
+}
+
+:is(#settingsView, #importView) .pin-entry-row {
+  grid-template-columns: 1fr;
+}
+
+/* Trash. Only the checkbox and the icon buttons react, not the account name. */
+#settingsView :is(.trash-bar, .trash-row) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 12px;
+}
+
+#settingsView .trash-bar {
+  padding-left: 4px;
+}
+
+#settingsView .trash-row {
+  min-height: 56px;
+}
+
+#settingsView .trash-row + .trash-row {
+  border-top: 1px solid var(--border);
+}
+
+/* Without the bar above it, the list needs no line. */
+#settingsView .trash-bar.is-hidden + #trashList {
+  border-top: 0;
+}
+
+#settingsView .trash-count {
+  flex: 1;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#settingsView .trash-actions {
+  display: flex;
+  margin-left: auto;
+}
+
+#settingsView .trash-actions .icon-button:disabled {
+  opacity: 0.4;
+}
+
+#settingsView .trash-check {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+#settingsView .trash-avatar {
+  display: grid;
+  flex: 0 0 32px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  object-fit: cover;
+}
+
+#settingsView .trash-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#settingsView .trash-note {
+  margin: 0 4px;
+}
+
+/* Google Drive backup. These rows explain themselves in full, so their text wraps. */
+#driveSyncNow[aria-busy="true"] .row-icon svg {
+  animation: sync-spin 900ms linear infinite;
+}
+
+@keyframes sync-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #driveSyncNow .row-icon svg {
+    animation: none !important;
+  }
+}
+
+#settingsView .drive-connected {
+  margin-top: 8px;
+}
+
+#settingsView .drive-row .row-title,
+#settingsView .drive-row .row-sub {
+  line-height: 1.4;
+  white-space: normal;
+}
+
+#settingsView .drive-row.is-danger :is(.row-title, .row-icon) {
+  color: var(--danger);
+}
+
+#settingsView .drive-row:disabled {
+  opacity: 0.55;
+}
+
+#settingsView .drive-problem {
+  flex-wrap: wrap;
+}
+
+#settingsView .drive-problem span {
+  flex: 1;
+}
+
+#settingsView .drive-problem .btn {
+  flex-basis: 100%;
+}
+
+#settingsView .drive-email {
+  overflow-wrap: anywhere;
+}
+
+:is(#settingsView, #importView) .field-optional::before {
+  content: none;
+}
+
+:is(#settingsView, #importView) .row-chevron {
+  margin: 0;
+}
+
+/* Tall file and link boxes that use the free space (user request). */
+:is(#settingsView, #importView) .drop-zone {
+  min-height: 350px;
+}
+
+/* Makes room for the result below, so the page does not scroll. */
+:is(#settingsView, #importView) .drop-zone:has(+ .restore-card:not(.is-hidden)) {
+  min-height: 270px;
+}
+
+/* Ends at the same height as the backup file box. */
+#importView #qrImageDropZone {
+  min-height: 504px;
+}
+
+/* The links box reaches down to the button's own 12px gap. */
+#appView:has(> #importView:not(.is-hidden) > [data-import-panel="urls"]:not(.is-hidden)) {
+  padding-bottom: 0;
+}
+
+#otpUrlsInput {
+  height: 432px;
+}
+
+:is(#settingsView, #importView) .restore-card {
+  min-height: 0;
+}
+
+:is(#settingsView, #importView) .modal {
+  padding: 0;
+}
+
+:is(#settingsView, #importView) .switch {
+  flex: 0 0 36px;
+}
+
+:is(#settingsView, #importView) .setting-row .custom-select {
+  flex: 0 0 184px;
+}
+
+:is(#settingsView, #importView) .custom-select.opens-up .custom-select-menu {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+@media (max-width: 380px) {
+  :is(#settingsView, #importView) .setting-row .custom-select {
+    flex-basis: 160px;
+  }
+}
+
+/* Rows sit edge to edge, so a fading hover leaves two of them half lit and looks like flicker.
+   Row, icon box, icon and arrow all change at once instead. */
+:is(#settingsView, #importView) :is(.list-row, .row-icon, .row-chevron, .custom-select-button, .custom-select-menu button, .manual-group-option) {
+  transition: none;
+}
+/* Parts that only the Add account screens have. */
+#importView .field-button {
+  border-color: var(--border-input);
+  border-radius: var(--r-md);
+  background: var(--field);
+  font-size: 13.5px;
+}
+
+#importView .field-button:hover {
+  border-color: var(--hover-border);
+}
+
+#importView .field-button:focus-visible {
+  border-color: var(--accent);
+}
+
+#importView .manual-advanced {
+  border-radius: var(--r-lg);
+  box-shadow: none;
+}
+
+#importView .manual-advanced summary {
+  font-size: 14px;
+}
+
+#importView .manual-icon-wrap {
+  gap: 8px;
+  padding-top: 4px;
+}
+
+#importView .manual-icon-hover svg {
+  width: var(--avatar-arrow);
+  height: var(--avatar-arrow);
+}

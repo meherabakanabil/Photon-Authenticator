@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Photon Authenticator</title>
+    <!-- Code page uses the original stylesheet; every other screen uses popup.css. popup.js swaps them (syncViewStyles). -->
+    <link rel="stylesheet" href="./code-page.css" id="codePageStyles">
+    <link rel="stylesheet" href="./popup.css" id="appStyles" media="not all">
+  </head>
+  <body>
+    <!--
+      Icons for the screens behind the code page. Lock, autofill, copy, edit, delete and group are
+      the code page's own drawings; the rest are adapted from Lucide (https://lucide.dev), ISC License.
+      One sprite, referenced with <use> from markup and from popup.js templates. Each viewBox and
+      stroke-width is set so that at 20px every icon has a 1.8px line and is about 17px tall or wide,
+      which is how the code page's header icons measure.
+    -->
+    <svg class="icon-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+      <symbol id="i-chevron-right" viewBox="0 0 24 24" stroke-width="2.18"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24" stroke-width="2.18"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-lock" viewBox="1 1 22 22"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-copy" viewBox="-2 -2 28 28"><g fill="currentColor" stroke="none"><path d="m19.5 20h-2.5a1 1 0 0 1 0-2h2.5a.506.506 0 0 0 .5-.5v-14a.506.506 0 0 0-.5-.5h-12a.506.506 0 0 0-.5.5v2.5a1 1 0 0 1-2 0v-2.5a2.503 2.503 0 0 1 2.5-2.5h12a2.503 2.503 0 0 1 2.5 2.5v14a2.503 2.503 0 0 1-2.5 2.5z"></path><path d="m15.5 23h-11a2.503 2.503 0 0 1-2.5-2.5v-13a2.503 2.503 0 0 1 2.5-2.5h11a2.503 2.503 0 0 1 2.5 2.5v13a2.503 2.503 0 0 1-2.5 2.5zm-11-16a.501.501 0 0 0-.5.5v13a.501.501 0 0 0 .5.5h11a.501.501 0 0 0 .5-.5v-13a.501.501 0 0 0-.5-.5z"></path></g></symbol>
+      <symbol id="i-edit" viewBox="-0.02 -0.14 23.17 23.17" stroke-width="2.11"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+      <symbol id="i-eye" viewBox="-0.36 -0.36 24.73 24.73" stroke-width="2.25"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-eye-off" viewBox="-0.36 -0.36 24.73 24.73" stroke-width="2.25"><path d="M10.73 5.08a10.74 10.74 0 0 1 11.2 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="m2 2 20 20"/></symbol>
+      <symbol id="i-key" viewBox="-1.01 -1.05 26.06 26.06" stroke-width="2.37"><path d="M2.59 17.41A2 2 0 0 0 2 18.83V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.41-.59l.82-.81a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r="1.1" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-scan" viewBox="-0.18 -0.18 24.36 24.36" stroke-width="2.22"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol>
+      <symbol id="i-contrast" viewBox="0.94 0.94 22.12 22.12" stroke-width="2.01"><circle cx="12" cy="12" r="9.5"/><path d="M12 18a6 6 0 0 0 0-12z"/></symbol>
+      <symbol id="i-import" viewBox="-0.18 -0.18 24.36 24.36" stroke-width="2.22"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+      <symbol id="i-export" viewBox="-0.18 -0.18 24.36 24.36" stroke-width="2.22"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+      <symbol id="i-code" viewBox="0.88 0.88 22.25 22.25" stroke-width="2.02"><path d="m16 19 6-7-6-7"/><path d="m8 5-6 7 6 7"/></symbol>
+      <symbol id="i-info" viewBox="-0.35 -0.35 24.71 24.71" stroke-width="2.25"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+      <symbol id="i-external" viewBox="-0.18 -0.18 24.36 24.36" stroke-width="2.22"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+      <symbol id="i-file" viewBox="-1 -1 26.01 26.01" stroke-width="2.37"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+      <symbol id="i-image" viewBox="-0.18 -0.18 24.36 24.36" stroke-width="2.22"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol>
+      <symbol id="i-link" viewBox="-0.93 -0.93 25.86 25.86" stroke-width="2.35"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></symbol>
+      <symbol id="i-alert" viewBox="-0.38 -0.38 24.74 24.74" stroke-width="2.25"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-shield" viewBox="0.49 0.5 23.01 23.01" stroke-width="2.09"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+      <symbol id="i-cloud" viewBox="0.88 0.88 22.25 22.25" stroke-width="2.02"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+      <symbol id="i-refresh" viewBox="0.3 0.3 23.41 23.41" stroke-width="2.13"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+      <!-- Code page only. Drawn on a 20px grid, so show it at 20px to keep its edges sharp. -->
+      <symbol id="i-pull-sync" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M3.76 15.04A8 8 0 0 1 9 2.06V0l4 3-4 3V4.08A6 6 0 0 0 5.33 13.77ZM16.24 4.96A8 8 0 0 1 11 17.94V20l-4-3 4-3v1.92A6 6 0 0 0 14.67 6.23Z"/></symbol>
+      <symbol id="i-trash" viewBox="0.55 0.02 30.91 30.91" stroke-width="2.81"><path d="M12 2.2h8"/><path d="M5 6.25h22"/><path d="M7 6.25v19.4a3.1 3.1 0 0 0 3.1 3.1h11.8a3.1 3.1 0 0 0 3.1-3.1V6.25"/><path d="M16 12.75v10"/></symbol>
+      <symbol id="i-restore" viewBox="0.87 0.87 22.25 22.25" stroke-width="2.03"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+      <symbol id="i-select-all" viewBox="0.3 0.3 23.41 23.41" stroke-width="2.13"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+      <symbol id="i-layers" viewBox="-1.01 -1.02 26.03 26.03" stroke-width="2.37"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+    </svg>
+
+    <div class="shell">
+      <!-- Header: same markup and height on every screen. The icons on the right are for the code page only. -->
+      <header class="topbar">
+        <button class="icon-button nav-icon back-button is-hidden" id="backButton" title="Back to codes" aria-label="Back to codes">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-width="2.18" d="M15 18l-6-6 6-6"></path>
+          </svg>
+        </button>
+        <div class="brand brand-button" id="homeButton">
+          <img src="../../assets/logo.png" alt="" class="brand-mark" id="brandMark">
+          <div>
+            <h1 id="brandTitle">Photon</h1>
+            <p id="tabContext">AUTHENTICATOR</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button nav-icon is-hidden" id="moveModeButton" title="Move items" aria-label="Move items" aria-pressed="false">
+            <svg viewBox="0 0 33 33" aria-hidden="true">
+              <path d="M7 12.2 16 3.2l9 9H7Z"></path>
+              <path d="M25 19.8 16 28.8l-9-9h18Z"></path>
+            </svg>
+          </button>
+          <div class="account-action-bar is-hidden" id="accountActionBar" aria-label="Account actions">
+            <button class="icon-button nav-icon" type="button" data-card-action="autofill" title="Autofill" aria-label="Autofill code">
+              <svg viewBox="1 1 22 22" aria-hidden="true">
+                <path d="M4 6.5h11"></path>
+                <path d="M4 12h8"></path>
+                <path d="M4 17.5h7"></path>
+                <path d="M15.5 15.5l2.3 2.3 4.2-5"></path>
+              </svg>
+            </button>
+            <button class="icon-button nav-icon" type="button" data-card-action="copy" title="Copy" aria-label="Copy code">
+              <svg viewBox="-2 -2 28 28" aria-hidden="true">
+                <g fill="currentColor" stroke="none">
+                  <path d="m19.5 20h-2.5a1 1 0 0 1 0-2h2.5a.506.506 0 0 0 .5-.5v-14a.506.506 0 0 0-.5-.5h-12a.506.506 0 0 0-.5.5v2.5a1 1 0 0 1-2 0v-2.5a2.503 2.503 0 0 1 2.5-2.5h12a2.503 2.503 0 0 1 2.5 2.5v14a2.503 2.503 0 0 1-2.5 2.5z"></path>
+                  <path d="m15.5 23h-11a2.503 2.503 0 0 1-2.5-2.5v-13a2.503 2.503 0 0 1 2.5-2.5h11a2.503 2.503 0 0 1 2.5 2.5v13a2.503 2.503 0 0 1-2.5 2.5zm-11-16a.501.501 0 0 0-.5.5v13a.501.501 0 0 0 .5.5h11a.501.501 0 0 0 .5-.5v-13a.501.501 0 0 0-.5-.5z"></path>
+                </g>
+              </svg>
+            </button>
+            <button class="icon-button nav-icon" type="button" data-card-action="transfer" title="Transfer" aria-label="Transfer entry">
+              <svg viewBox="-1 -1 26 26" aria-hidden="true">
+                <g fill="currentColor" stroke="none">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="m3 11c-.552 0-1-.448-1-1v-7c0-.552.448-1 1-1h7c.552 0 1 .448 1 1v7c0 .552-.448 1-1 1zm1-7v5h5v-5z"></path>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="m3 22c-.552 0-1-.448-1-1v-7c0-.552.448-1 1-1h7c.552 0 1 .448 1 1v7c0 .552-.448 1-1 1zm1-7v5h5v-5z"></path>
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="m13 10c0 .552.448 1 1 1h7c.552 0 1-.448 1-1v-7c0-.552-.448-1-1-1h-7c-.552 0-1 .448-1 1zm2-1v-5h5v5z"></path>
+                  <path d="m15 15h2v2h-2z"></path>
+                  <path d="m15 15h-2v-2h2z"></path>
+                  <path d="m15 17v2h-2v-2z"></path>
+                  <path d="m20 15h-1v-2h-2v2h1v3h-2v2h1v2h2v-2h-1v-1h4v-2h-2z"></path>
+                  <path d="m20 15h2v-2h-2z"></path>
+                  <path d="m13 20h2v2h-2z"></path>
+                </g>
+              </svg>
+            </button>
+            <button class="icon-button nav-icon" type="button" data-card-action="edit" title="Edit" aria-label="Edit account">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path>
+              </svg>
+            </button>
+            <button class="icon-button nav-icon danger-icon" type="button" data-card-action="delete" title="Delete" aria-label="Delete account">
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <g fill="currentColor" stroke="currentColor" stroke-width=".45" stroke-linejoin="round">
+                  <path d="m16 23.75c.5522 0 1-.4478 1-1v-10c0-.5522-.4478-1-1-1s-1 .4478-1 1v10c0 .5522.4478 1 1 1z"></path>
+                  <path d="m20 4.25c.5522 0 1-.4478 1-1s-.4478-1-1-1h-8c-.5522 0-1 .4478-1 1s.4478 1 1 1z"></path>
+                  <path d="m5 5.25c-.5522 0-1 .4478-1 1s.4478 1 1 1h1v18.4c0 2.2599 1.84 4.1 4.1 4.1h11.8c2.2599 0 4.1-1.84 4.1-4.1v-18.4h1c.5522 0 1-.4478 1-1s-.4478-1-1-1h-2-18zm19 2v18.4c0 1.16-.94 2.1-2.1 2.1h-11.8c-1.16 0-2.1-.94-2.1-2.1v-18.4z"></path>
+                </g>
+              </svg>
+            </button>
+          </div>
+          <div class="top-filter-actions" id="dashboardQuickFilters" aria-label="Dashboard filters">
+            <label class="quick-select" title="Order">
+              <svg viewBox="3 3 21 21" aria-hidden="true">
+                <path d="M7 4v16"></path>
+                <path d="M4 17l3 3 3-3"></path>
+                <path d="M13 7h7"></path>
+                <path d="M13 12h5"></path>
+                <path d="M13 17h3"></path>
+              </svg>
+              <select id="sortMode" aria-label="Order">
+                <option value="custom">Custom</option>
+                <option value="account-asc">Account A to Z</option>
+                <option value="account-desc">Account Z to A</option>
+                <option value="issuer-asc">Issuer A to Z</option>
+                <option value="issuer-desc">Issuer Z to A</option>
+              </select>
+            </label>
+            <label class="quick-select group-quick-select" title="Group">
+              <svg viewBox="3 3 21 21" aria-hidden="true">
+                <path d="M4 7h7"></path>
+                <path d="M4 12h13"></path>
+                <path d="M4 17h10"></path>
+                <circle cx="18" cy="7" r="2"></circle>
+              </svg>
+              <select id="groupFilter" aria-label="Group"></select>
+            </label>
+          </div>
+          <button class="icon-button nav-icon" id="importButton" title="Add new" aria-label="Add new" data-top-view="import">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4.5v15"></path>
+              <path d="M4.5 12h15"></path>
+            </svg>
+          </button>
+          <button class="icon-button nav-icon settings-icon" id="openOptions" title="Settings" aria-label="Settings" data-top-view="settings">
+            <svg viewBox="0.5 0.5 23 23" aria-hidden="true">
+              <path d="M9.6 3.9c.1-.5.6-.9 1.1-.9h2.6c.6 0 1 .4 1.1.9l.2 1.3c.1.4.3.7.6.9l.2.1c.3.2.7.3 1.1.1l1.2-.5c.5-.2 1.1 0 1.4.5l1.3 2.2c.3.5.2 1.1-.3 1.4l-1 .8c-.3.2-.4.6-.4 1v.3c0 .4.1.8.4 1l1 .8c.4.4.6 1 .3 1.5l-1.3 2.2c-.3.5-.9.7-1.4.5l-1.2-.5c-.4-.1-.8-.1-1.1.1l-.2.1c-.3.2-.6.5-.6.9l-.2 1.3c-.1.5-.6.9-1.1.9h-2.6c-.6 0-1-.4-1.1-.9l-.2-1.3c-.1-.4-.3-.7-.6-.9l-.2-.1c-.3-.2-.7-.3-1.1-.1l-1.2.5c-.5.2-1.1 0-1.4-.5l-1.3-2.2c-.3-.5-.2-1.1.3-1.5l1-.8c.3-.2.4-.6.4-1v-.3c0-.4-.1-.8-.4-1l-1-.8c-.4-.4-.6-1-.3-1.4l1.3-2.2c.3-.5.9-.7 1.4-.5l1.2.5c.4.1.8.1 1.1-.1l.2-.1c.3-.2.6-.5.6-.9z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+          <button class="icon-button nav-icon" id="lockButton" title="Lock" aria-label="Lock">
+            <svg viewBox="1 1 22 22" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+              <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section id="lockedView" class="locked-panel is-hidden" aria-live="polite">
+        <div class="locked-brand">
+          <img src="../../assets/logo.png" alt="">
+          <div>
+            <strong>Photon</strong>
+            <span>AUTHENTICATOR</span>
+          </div>
+        </div>
+        <div class="lock-hero">
+          <img src="../../assets/lock.png" alt="" class="lock-image">
+          <h2>Your vault is locked</h2>
+        </div>
+        <form id="unlockForm" class="pin-form">
+          <div class="unlock-input-row">
+            <label class="sr-only" for="pinInput">PIN</label>
+            <div class="field-affix pin-input-wrap">
+              <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter PIN">
+              <button id="togglePinVisibility" class="icon-button reveal-button pin-reveal-button" type="button" aria-label="Show PIN" title="Show PIN">
+                <svg class="eye-open" aria-hidden="true"><use href="#i-eye"/></svg>
+                <svg class="eye-closed" aria-hidden="true"><use href="#i-eye-off"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block unlock-button">Unlock</button>
+          <div class="or-divider" aria-hidden="true"><span>or</span></div>
+          <button id="biometricUnlock" class="btn btn-secondary btn-block biometric-icon-button" type="button" aria-label="Use passkey unlock" title="Use passkey unlock">
+            <svg aria-hidden="true"><use href="#i-key"/></svg>
+            <span class="biometric-button-text">Unlock with passkey</span>
+          </button>
+        </form>
+      </section>
+
+      <main id="appView">
+        <!-- Code page: original markup, styled by code-page.css. -->
+        <section id="dashboardView" class="view">
+          <!-- Hidden behind the header until the page is pulled down (pull-sync.js). -->
+          <div class="pull-sync" role="status">
+            <svg aria-hidden="true"><use href="#i-pull-sync"/></svg>
+            <span id="pullSyncLabel"></span>
+          </div>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M16.5 16.5 21 21"></path>
+              </svg>
+              <input id="searchInput" type="search" placeholder="Search issuer, account, group or notes" aria-label="Search accounts">
+              <button class="search-clear" id="clearSearch" type="button" aria-label="Clear search" title="Clear search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M18 6 6 18"></path>
+                  <path d="m6 6 12 12"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="accountsList" class="accounts-list" aria-live="polite"></div>
+          <div id="emptyState" class="empty-state is-hidden">
+            <img src="../../assets/logo.png" alt="">
+            <h2 id="emptyStateTitle">No accounts added</h2>
+            <p id="emptyStateText">Add your first account or import file</p>
+            <div class="empty-actions">
+              <button id="emptyImportButton" class="primary-button empty-import-button" data-settings-trigger="import">Import File</button>
+              <button id="emptyAddButton" class="primary-button empty-add-button" data-view-trigger="import">Add New</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="transferView" class="view transfer-view is-hidden">
+          <div class="transfer-panel">
+            <div id="transferQr" class="transfer-qr" aria-live="polite"></div>
+            <h2 id="transferIssuer" class="transfer-issuer"></h2>
+            <p class="transfer-help">Scan this code in another authenticator app, or copy its setup link.</p>
+            <p class="notice notice-warning">
+              <svg aria-hidden="true"><use href="#i-alert"/></svg>
+              <span>Anyone who sees this code can generate your sign-in codes.</span>
+            </p>
+          </div>
+          <div class="view-actions">
+            <button id="transferCopyUri" class="btn btn-primary btn-block transfer-copy-button" type="button">
+              <svg aria-hidden="true"><use href="#i-copy"/></svg>
+              <span>Copy setup link</span>
+            </button>
+          </div>
+        </section>
+
+        <section id="importView" class="view import-view is-hidden">
+          <div id="importMenu" class="list-group import-tabs" aria-label="Add account">
+            <button class="list-row import-tab" type="button" data-import-mode="scan">
+              <span class="row-icon"><svg aria-hidden="true"><use href="#i-scan"/></svg></span>
+              <span class="row-text">
+                <span class="row-title">Scan QR code</span>
+                <span class="row-sub">Select a QR code on the current page</span>
+              </span>
+              <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </button>
+            <button class="list-row import-tab" type="button" data-import-mode="manual">
+              <span class="row-icon"><svg aria-hidden="true"><use href="#i-edit"/></svg></span>
+              <span class="row-text">
+                <span class="row-title">Enter setup key</span>
+                <span class="row-sub">Add account manually</span>
+              </span>
+              <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </button>
+          </div>
+
+          <section class="import-panel is-hidden" data-import-panel="scan">
+            <div class="scan-frame">
+              <video id="qrVideo" muted playsinline></video>
+              <div class="scan-guide"></div>
+            </div>
+            <div class="button-row">
+              <button id="stopScan" class="btn btn-secondary" type="button">Stop</button>
+              <button id="startScan" class="btn btn-primary" type="button">Start camera</button>
+            </div>
+            <p class="help-text">Camera access is requested only after you start the scanner.</p>
+          </section>
+
+          <section class="import-panel is-hidden" data-import-panel="manual">
+            <form id="manualForm" class="manual-entry-form settings-panel" novalidate>
+              <input type="hidden" name="id">
+              <input type="hidden" name="groupId">
+              <input type="hidden" name="usageCount" value="0">
+              <div class="manual-icon-wrap">
+                <button id="manualIconButton" class="manual-icon-button" type="button" aria-label="Upload account icon" title="Upload account icon">
+                  <span id="manualIconInitial" class="manual-icon-initial"></span>
+                  <img id="manualIconImage" class="manual-icon-image is-hidden" alt="">
+                  <span class="manual-icon-hover"><svg aria-hidden="true"><use href="#i-upload"/></svg></span>
+                </button>
+                <span class="manual-icon-caption">Click to upload an icon</span>
+                <input id="manualIconFile" class="manual-icon-file" name="iconFile" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+              </div>
+
+              <p class="list-heading">Account</p>
+              <div class="list-group list-group-padded"><div class="field-stack">
+                <label class="field">
+                  <span class="field-label">Issuer</span>
+                  <input name="issuer" required placeholder="e.g. GitHub" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span class="field-label">Account name <span class="field-optional">Optional</span></span>
+                  <input name="name" placeholder="you@example.com" autocomplete="off">
+                </label>
+                <div class="field">
+                  <label class="field-label" for="manualSecret">Secret key</label>
+                  <div class="field-affix secret-input-wrap">
+                    <input id="manualSecret" name="secret" type="password" required autocomplete="off" spellcheck="false" placeholder="JBSW Y3DP EHPK 3PXP">
+                    <button id="toggleSecretVisibility" class="icon-button reveal-button secret-reveal-button" type="button" aria-label="Show secret" title="Show secret">
+                      <svg class="eye-open" aria-hidden="true"><use href="#i-eye"/></svg>
+                      <svg class="eye-closed" aria-hidden="true"><use href="#i-eye-off"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div></div>
+
+              <p class="list-heading">Details</p>
+              <div class="list-group list-group-padded"><div class="field-stack">
+                <div class="field">
+                  <span class="field-label" id="manualGroupLabel">Group</span>
+                  <button id="manualGroupButton" class="field-button manual-group-button" type="button" aria-labelledby="manualGroupLabel manualGroupText">
+                    <span id="manualGroupText">No group</span>
+                    <svg aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                  </button>
+                </div>
+                <datalist id="groupNames"></datalist>
+                <label class="field">
+                  <span class="field-label">Note <span class="field-optional">Optional</span></span>
+                  <textarea name="note" rows="1" placeholder="Recovery hints, where it is used"></textarea>
+                </label>
+              </div></div>
+
+              <details class="manual-advanced">
+                <summary>
+                  <span>Advanced options</span>
+                  <svg aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                </summary>
+                <div class="manual-advanced-grid">
+                  <label class="field manual-advanced-field">
+                    <span class="field-label">Type</span>
+                    <select name="type" aria-label="Type">
+                      <option>TOTP</option>
+                      <option>HOTP</option>
+                      <option>Steam</option>
+                      <option>Yandex</option>
+                      <option>MOTP</option>
+                    </select>
+                  </label>
+                  <label class="field manual-advanced-field">
+                    <span class="field-label">Algorithm</span>
+                    <select name="hashFunction" aria-label="Hash function">
+                      <option selected>SHA1</option>
+                      <option>SHA256</option>
+                      <option>SHA512</option>
+                    </select>
+                  </label>
+                  <label class="field manual-advanced-field">
+                    <span class="field-label">Period (seconds)</span>
+                    <input name="period" type="number" min="5" max="300" value="30" inputmode="numeric">
+                  </label>
+                  <label class="field manual-advanced-field">
+                    <span class="field-label">Digits</span>
+                    <input name="digits" type="number" min="4" max="10" value="6" inputmode="numeric">
+                  </label>
+                </div>
+              </details>
+              <p id="manualError" class="form-error" role="alert"></p>
+            </form>
+
+            <div id="manualGroupModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="manualGroupTitle">
+              <div class="modal-panel">
+                <div class="modal-header">
+                  <h2 id="manualGroupTitle">Choose group</h2>
+                  <button id="closeManualGroupModal" class="icon-button" type="button" aria-label="Close group picker" title="Close">
+                    <svg aria-hidden="true"><use href="#i-x"/></svg>
+                  </button>
+                </div>
+                <div class="inline-form manual-group-create">
+                  <input id="manualGroupCreateInput" type="text" placeholder="New group name" aria-label="New group name">
+                  <button id="createManualGroupButton" class="btn btn-secondary" type="button">Create</button>
+                </div>
+                <div id="manualGroupOptions" class="manual-group-options"></div>
+                <div class="modal-actions">
+                  <button id="clearManualGroupSelection" class="btn btn-ghost" type="button">Clear selection</button>
+                  <button id="saveManualGroupSelection" class="btn btn-primary" type="button">Done</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="import-panel is-hidden" data-import-panel="image">
+            <label class="drop-zone" id="qrImageDropZone">
+              <input id="qrImageInput" type="file" accept="image/*" multiple>
+              <span class="drop-icon"><svg aria-hidden="true"><use href="#i-image"/></svg></span>
+              <span class="drop-title">Choose QR images</span>
+              <span class="drop-sub">or drop PNG and JPG files here</span>
+            </label>
+          </section>
+
+          <section class="import-panel is-hidden" data-import-panel="urls">
+            <label class="field">
+              <span class="field-label">otpauth links, one per line</span>
+              <textarea id="otpUrlsInput" class="mono-input" rows="9" spellcheck="false" placeholder="otpauth://totp/Issuer:account?secret=...
+otpauth://hotp/Issuer:account?secret=...&amp;counter=1"></textarea>
+            </label>
+          </section>
+
+          <section id="importPreview" class="preview-panel is-hidden">
+            <div class="section-heading">
+              <h2>Found accounts</h2>
+              <button id="importPreviewButton" class="btn btn-primary" type="button">Import selected</button>
+            </div>
+            <div id="previewList" class="list-group preview-list"></div>
+          </section>
+        </section>
+
+        <section id="settingsView" class="view settings-view is-hidden">
+          <div id="settingsMenu" class="settings-menu" aria-label="Settings sections">
+            <p class="list-heading">Protection</p>
+            <div class="list-group">
+              <button class="list-row settings-menu-row" type="button" data-settings-panel="security">
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></span>
+                <span class="row-text"><span class="row-title">Security</span><span class="row-sub">PIN<span data-passkey>, Passkey</span> and Auto Lock settings</span></span>
+                <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+            </div>
+
+            <p class="list-heading">Vault</p>
+            <div class="list-group">
+              <button class="list-row settings-menu-row" type="button" data-settings-panel="groups">
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-layers"/></svg></span>
+                <span class="row-text"><span class="row-title">Groups</span><span class="row-sub">Create, rename and delete groups</span></span>
+                <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+              <button class="list-row settings-menu-row" type="button" data-settings-panel="import">
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-import"/></svg></span>
+                <span class="row-text"><span class="row-title">Import</span><span class="row-sub">Import backup file, QR images or OTP&#8209;Auth links</span></span>
+                <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+              <button class="list-row settings-menu-row" type="button" data-settings-panel="export">
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-export"/></svg></span>
+                <span class="row-text"><span class="row-title">Export</span><span class="row-sub">Export backup file</span></span>
+                <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+              <button class="list-row settings-menu-row" type="button" data-settings-panel="drive">
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-cloud"/></svg></span>
+                <span class="row-text"><span class="row-title">Google Drive backup</span><span class="row-sub">Sync your accounts across devices</span></span>
+                <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+              <button id="driveSyncNow" class="list-row" type="button">
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-refresh"/></svg></span>
+                <span class="row-text"><span class="row-title">Sync with Google Drive</span><span id="driveSyncNowHelp" class="row-sub">Refresh your accounts now</span></span>
+              </button>
+              <button class="list-row settings-menu-row" type="button" data-settings-panel="trash">
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-trash"/></svg></span>
+                <span class="row-text"><span class="row-title">Trash</span><span id="trashMenuHelp" class="row-sub">Restore deleted accounts</span></span>
+                <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+            </div>
+
+            <p class="list-heading">Display</p>
+            <div class="list-group">
+              <button class="list-row settings-menu-row" type="button" data-settings-panel="appearance">
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-contrast"/></svg></span>
+                <span class="row-text"><span class="row-title">Appearance</span><span class="row-sub">Modify App look</span></span>
+                <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+            </div>
+
+            <p class="list-heading">Photon</p>
+            <div class="list-group">
+              <button class="list-row settings-menu-row source-code-row" type="button" data-external-url="https://github.com/meherabakanabil/Photon-Authenticator">
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-code"/></svg></span>
+                <span class="row-text"><span class="row-title">Source code</span><span class="row-sub">Checkout GitHub repository</span></span>
+                <svg class="row-chevron" aria-hidden="true"><use href="#i-external"/></svg>
+              </button>
+              <button class="list-row settings-menu-row" type="button" data-settings-panel="about">
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-info"/></svg></span>
+                <span class="row-text"><span class="row-title">About</span><span class="row-sub">Privacy and Project details</span></span>
+                <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="settingsPanelHeader" class="settings-panel-header is-hidden">
+            <button class="icon-button" id="settingsPanelBack" type="button" title="Back to settings" aria-label="Back to settings">
+              <svg aria-hidden="true"><use href="#i-back"/></svg>
+            </button>
+            <h2 id="settingsPanelTitle">Settings</h2>
+          </div>
+
+          <div id="askModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+            <div class="modal-panel">
+              <div class="modal-header">
+                <h2 id="askTitle"></h2>
+              </div>
+              <p id="askText" class="setting-help"></p>
+              <div class="modal-actions">
+                <button id="askCancel" class="btn btn-secondary" type="button">Cancel</button>
+                <button id="askConfirm" class="btn btn-danger" type="button"></button>
+              </div>
+            </div>
+          </div>
+
+          <section class="settings-panel is-hidden" data-settings-panel-content="appearance">
+            <div class="list-group">
+              <div class="setting-row">
+                <span class="setting-text"><span class="setting-label">Theme</span></span>
+                <select id="settingsThemeMode">
+                  <option value="system">System</option>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                  <option value="amoled">AMOLED black</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <span class="setting-text"><span class="setting-label">Popup width</span></span>
+                <select id="settingsPopupWidthMode">
+                  <option value="compact">Compact</option>
+                  <option value="default">Default</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <span class="setting-text"><span class="setting-label">Account name</span></span>
+                <select id="settingsNameDisplay">
+                  <option value="hidden">Hidden</option>
+                  <option value="next-to-issuer">Next to issuer</option>
+                  <option value="below-issuer">Below issuer</option>
+                  <option value="necessary">Only when needed</option>
+                </select>
+              </div>
+            </div>
+            <div class="list-group">
+              <div class="setting-row">
+                <span class="setting-text"><span class="setting-label">Hide codes</span><span class="setting-help">Show dots instead. Clicking a row still copies the code.</span></span>
+                <input id="settingsHideCodes" class="switch" aria-label="Hide codes" type="checkbox" role="switch">
+              </div>
+              <div class="setting-row">
+                <span class="setting-text"><span class="setting-label">Show next code</span><span class="setting-help">Preview the code that comes after the current one.</span></span>
+                <input id="settingsShowNextCode" class="switch" aria-label="Show next code" type="checkbox" role="switch">
+              </div>
+              <div class="setting-row">
+                <span class="setting-text"><span class="setting-label">Focus search on open</span></span>
+                <input id="settingsAutoFocusSearch" class="switch" aria-label="Focus search on open" type="checkbox" role="switch">
+              </div>
+              <div class="setting-row">
+                <span class="setting-text"><span class="setting-label">Quick autofill button</span><span class="setting-help">Adds an autofill button to every account row.</span></span>
+                <input id="settingsShowQuickAutofill" class="switch" aria-label="Quick autofill button" type="checkbox" role="switch">
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-panel is-hidden" data-settings-panel-content="security">
+            <p class="list-heading">PIN</p>
+            <p id="lockUpgradeNotice" class="notice notice-warning is-hidden" role="status">
+              <svg aria-hidden="true"><use href="#i-alert"/></svg>
+              <span>Set your PIN again. Until then, the lock only hides your accounts and does not encrypt them.</span>
+            </p>
+            <div class="list-group list-group-padded">
+              <div class="field-stack pin-entry-row">
+                <label class="field">
+                  <span class="field-label">New PIN</span>
+                  <input id="settingsPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="6 to 12 digits">
+                </label>
+                <label class="field">
+                  <span class="field-label">Confirm PIN</span>
+                  <input id="settingsPinConfirm" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Enter it again">
+                </label>
+                <button id="savePinButton" class="btn btn-primary btn-block pin-save-button" type="button">Save PIN</button>
+              </div>
+            </div>
+            <p class="notice notice-warning">
+              <svg aria-hidden="true"><use href="#i-alert"/></svg>
+              <span>Your PIN encrypts your accounts. If you forget it, nobody can open them, so keep an encrypted backup.</span>
+            </p>
+            <div class="list-group">
+              <div class="setting-row">
+                <span class="setting-text"><span class="setting-label">Require PIN</span><span class="setting-help">Encrypt the vault with your PIN.</span></span>
+                <input id="settingsLockEnabled" class="switch" aria-label="Require PIN" type="checkbox" role="switch">
+              </div>
+              <div class="setting-row">
+                <span class="setting-text"><span class="setting-label">Auto-lock</span></span>
+                <select id="settingsLockDuration">
+                  <option value="immediately">Immediately</option>
+                  <option value="after-30-seconds">After 30 seconds</option>
+                  <option value="after-1-minute">After 1 minute</option>
+                  <option value="after-5-minutes">After 5 minutes</option>
+                  <option value="after-15-minutes">After 15 minutes</option>
+                  <option value="browser-restart">On browser restart</option>
+                </select>
+              </div>
+            </div>
+
+            <p class="list-heading" data-passkey>Passkey</p>
+            <div class="list-group" data-passkey>
+              <div class="setting-row">
+                <span class="setting-text"><span class="setting-label">Passkey set up</span><span class="setting-help">Login with fingerprint, Passkey and Touch ID</span></span>
+                <input id="settingsBiometricEnabled" class="switch" aria-label="Passkey set up" type="checkbox" role="switch">
+              </div>
+            </div>
+
+            <p class="list-heading">Reset</p>
+            <div class="list-group list-group-padded">
+              <p class="setting-help reset-help">Removes your PIN<span data-passkey> and passkey</span>. Your accounts stay in the vault.</p>
+              <button id="clearPopupLock" class="btn btn-danger btn-block" type="button">Remove lock</button>
+            </div>
+          </section>
+
+          <section class="settings-panel is-hidden" data-settings-panel-content="groups">
+            <p class="list-heading">New group</p>
+            <div class="list-group list-group-padded">
+              <form id="popupGroupForm" class="field-stack pin-entry-row">
+                <label class="field">
+                  <span class="field-label">Group name</span>
+                  <input name="groupName" placeholder="Work, Personal" autocomplete="off">
+                </label>
+                <button class="btn btn-primary btn-block" type="submit">Create</button>
+              </form>
+            </div>
+            <p class="list-heading">Your groups</p>
+            <div id="popupGroupsList" class="list-group settings-list"></div>
+            <div id="popupRenameGroupModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="popupRenameGroupTitle">
+              <form id="popupRenameGroupForm" class="modal-panel group-rename-form">
+                <div class="modal-header">
+                  <h2 id="popupRenameGroupTitle">Rename group</h2>
+                </div>
+                <label class="field">
+                  <span class="field-label">Group name</span>
+                  <input name="renameGroupName" type="text" autocomplete="off">
+                </label>
+                <div class="modal-actions">
+                  <button id="cancelPopupRenameGroup" class="btn btn-secondary" type="button">Cancel</button>
+                  <button class="btn btn-primary" type="submit">Save</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <section class="settings-panel is-hidden" data-settings-panel-content="import">
+            <div class="list-group settings-import-options" aria-label="Import options">
+              <button class="list-row settings-import-option" type="button" data-settings-import-files>
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-file"/></svg></span>
+                <span class="row-text"><span class="row-title">Backup file</span><span class="row-sub">JSON, Encrypted JSON or TXT file</span></span>
+                <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+              <button class="list-row settings-import-option" type="button" data-import-trigger="image">
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-image"/></svg></span>
+                <span class="row-text"><span class="row-title">QR images</span><span class="row-sub">Screenshots or exported QR codes</span></span>
+                <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+              <button class="list-row settings-import-option" type="button" data-import-trigger="urls">
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-link"/></svg></span>
+                <span class="row-text"><span class="row-title">otpauth links</span><span class="row-sub">Paste one link per line</span></span>
+                <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+            </div>
+          </section>
+
+          <section class="settings-panel is-hidden" data-settings-panel-content="import-files">
+            <div class="list-group">
+              <div class="setting-row">
+                <span class="setting-text"><span class="setting-label">When importing</span></span>
+                <select id="popupRestoreMode">
+                  <option value="merge">Merge with vault</option>
+                  <option value="replace">Replace vault</option>
+                </select>
+              </div>
+            </div>
+            <label class="field">
+              <span class="field-label">Backup password <span class="field-optional">Encrypted backups only</span></span>
+              <input id="popupImportPassword" type="password" autocomplete="new-password" placeholder="Enter before choosing the file">
+            </label>
+            <label id="popupBackupFileDropZone" class="drop-zone import-file-drop">
+              <input id="popupBackupFile" type="file" accept=".json,.enc,.txt,application/json,text/plain">
+              <span class="drop-icon"><svg aria-hidden="true"><use href="#i-file"/></svg></span>
+              <span class="drop-title">Choose a backup file</span>
+              <span class="drop-sub">or drop a .json or .txt file here</span>
+            </label>
+            <div id="popupRestorePreview" class="restore-card is-hidden"></div>
+          </section>
+
+          <section class="settings-panel is-hidden" data-settings-panel-content="export">
+            <label class="field">
+              <span class="field-label">Backup password</span>
+              <input id="popupBackupPassword" type="password" autocomplete="new-password" placeholder="Used to encrypt the file">
+            </label>
+            <div class="button-stack">
+              <button id="popupEncryptedBackup" class="btn btn-primary btn-block" type="button">
+                <svg aria-hidden="true"><use href="#i-lock"/></svg>
+                <span>Export encrypted backup</span>
+              </button>
+              <button id="popupPlainBackup" class="btn btn-secondary btn-block" type="button">Export plain JSON</button>
+            </div>
+            <p class="notice notice-warning">
+              <svg aria-hidden="true"><use href="#i-alert"/></svg>
+              <span>Plain JSON stores your secrets unencrypted. Keep it somewhere safe or delete it after use.</span>
+            </p>
+          </section>
+
+          <section class="settings-panel is-hidden" data-settings-panel-content="drive">
+            <div class="list-group">
+              <div class="setting-row">
+                <span class="setting-text"><span class="setting-label">Google Drive sync</span><span id="driveHelp" class="setting-help">Keep your accounts the same on all your devices.</span></span>
+                <input id="driveEnabled" class="switch" aria-label="Google Drive sync" type="checkbox" role="switch">
+              </div>
+            </div>
+            <div id="driveProblem" class="notice notice-warning drive-problem is-hidden" role="status">
+              <svg aria-hidden="true"><use href="#i-alert"/></svg>
+              <span id="driveProblemText"></span>
+              <button id="driveProblemAction" class="btn btn-secondary btn-block is-hidden" type="button"></button>
+            </div>
+
+            <div id="driveConnected" class="settings-panel drive-connected is-hidden">
+              <p class="list-heading">Synchronization settings</p>
+              <div class="list-group">
+                <button id="driveSetPassword" class="list-row drive-row" type="button">
+                  <span class="row-icon"><svg aria-hidden="true"><use href="#i-key"/></svg></span>
+                  <span class="row-text"><span id="driveSetPasswordTitle" class="row-title">Set password</span><span class="row-sub">Secure the Google Drive backup file with a custom password.</span></span>
+                  <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                </button>
+                <button id="driveDeleteFile" class="list-row drive-row is-danger" type="button">
+                  <span class="row-icon"><svg aria-hidden="true"><use href="#i-trash"/></svg></span>
+                  <span class="row-text"><span class="row-title">Delete backup file from Google Drive</span><span class="row-sub">Deleting the file from Google Drive will disable sync on all devices.</span></span>
+                  <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                </button>
+              </div>
+
+              <p class="list-heading">Info</p>
+              <div class="list-group">
+                <div class="info-row">
+                  <strong>Google account</strong>
+                  <span id="driveEmail" class="drive-email"></span>
+                </div>
+                <div class="info-row">
+                  <strong>Last synchronization</strong>
+                  <span id="driveLastSync"></span>
+                </div>
+              </div>
+            </div>
+
+            <div id="drivePasswordModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="drivePasswordTitle">
+              <form id="drivePasswordForm" class="modal-panel">
+                <div class="modal-header">
+                  <h2 id="drivePasswordTitle">Set password</h2>
+                </div>
+                <label id="driveOldPasswordField" class="field is-hidden">
+                  <span class="field-label">Old password</span>
+                  <input id="driveOldPassword" type="password" autocomplete="current-password" placeholder="The password you use now">
+                </label>
+                <label class="field">
+                  <span id="drivePasswordLabel" class="field-label">New password</span>
+                  <input id="drivePassword" type="password" autocomplete="new-password">
+                </label>
+                <label id="drivePasswordConfirmField" class="field">
+                  <span class="field-label">Confirm password</span>
+                  <input id="drivePasswordConfirm" type="password" autocomplete="new-password" placeholder="Enter it again">
+                </label>
+                <p id="drivePasswordHelp" class="setting-help"></p>
+                <p id="drivePasswordError" class="form-error" role="alert"></p>
+                <div class="modal-actions">
+                  <button id="cancelDrivePassword" class="btn btn-secondary" type="button">Cancel</button>
+                  <button id="saveDrivePassword" class="btn btn-primary" type="submit">Save</button>
+                </div>
+              </form>
+            </div>
+
+            <div id="driveDeleteModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="driveDeleteTitle">
+              <div class="modal-panel">
+                <div class="modal-header">
+                  <h2 id="driveDeleteTitle">Delete backup file from Google Drive</h2>
+                </div>
+                <p class="setting-help">If you delete this file from your Google Drive, synchronization on all synchronized devices will be disabled, and tokens will remain only on this and other devices via local storage.</p>
+                <div class="modal-actions">
+                  <button id="cancelDriveDelete" class="btn btn-secondary" type="button">Cancel</button>
+                  <button id="confirmDriveDelete" class="btn btn-danger" type="button">Delete file</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-panel is-hidden" data-settings-panel-content="trash">
+            <div class="list-group">
+              <div id="trashBar" class="trash-bar">
+                <button id="trashSelectAll" class="icon-button" type="button" title="Select all" aria-label="Select all" aria-pressed="false"><svg aria-hidden="true"><use href="#i-select-all"/></svg></button>
+                <span id="trashCount" class="trash-count" role="status"></span>
+                <div class="trash-actions">
+                  <button id="trashRestoreSelected" class="icon-button" type="button" title="Restore selected" aria-label="Restore selected accounts"><svg aria-hidden="true"><use href="#i-restore"/></svg></button>
+                  <button id="trashDeleteSelected" class="icon-button danger-icon" type="button" title="Delete selected permanently" aria-label="Delete selected accounts permanently"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>
+                </div>
+              </div>
+              <div id="trashList"></div>
+            </div>
+            <p id="trashNote" class="setting-help trash-note">Accounts are deleted permanently 30 days after you delete them.</p>
+
+            <div id="trashDeleteModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="trashDeleteTitle" aria-describedby="trashDeleteText">
+              <div class="modal-panel">
+                <div class="modal-header">
+                  <h2 id="trashDeleteTitle">Delete permanently?</h2>
+                </div>
+                <p id="trashDeleteText" class="setting-help"></p>
+                <div class="modal-actions">
+                  <button id="cancelTrashDelete" class="btn btn-secondary" type="button">Cancel</button>
+                  <button id="confirmTrashDelete" class="btn btn-danger" type="button">Delete permanently</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-panel is-hidden" data-settings-panel-content="about">
+            <div class="about-hero">
+              <img src="../../assets/logo.png" alt="" width="48" height="48">
+              <div>
+                <strong>Photon Authenticator</strong>
+                <span>An open source, secure, local first 2fa extension for your browser</span>
+              </div>
+            </div>
+            <div class="list-group">
+              <div class="info-row">
+                <strong>Privacy</strong>
+                <span>No analytics and no servers of our own. Your accounts are encrypted on this device and in Google Drive.</span>
+              </div>
+              <div class="info-row info-row-with-link">
+                <strong>Developer</strong>
+                <span>Non-commercial and ad free. Developed by Meherab Hossain.</span>
+                <a class="info-link" id="portfolioLink" href="https://meherabhossain.com" target="_blank" rel="noopener" title="Open portfolio" aria-label="Open Meherab Hossain's portfolio in a new tab">
+                  <svg aria-hidden="true"><use href="#i-external"/></svg>
+                </a>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="action-footer">
+        <button class="btn btn-primary btn-block header-save-button is-hidden" id="manualHeaderSave" type="button" title="Save account" aria-label="Save account">Save account</button>
+      </footer>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="reorderLive" class="sr-only" aria-live="assertive"></div>
+    <script src="../vendor/jsQR.js"></script>
+    <script type="module" src="./popup.js"></script>
+  </body>
+</html>
