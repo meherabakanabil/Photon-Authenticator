@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Photon Authenticator",
-  "description": "An open source, secure, local first two-factor authenticator extension for your browser.",
-  "version": "0.0.1",
+  "description": "An open source, secure, local first 2 factor authenticator extension for your browser.",
+  "version": "1.0.0",
   "browser_specific_settings": {
     "gecko": {
       "id": "photon-authenticator@pacephoton",
