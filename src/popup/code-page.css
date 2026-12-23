@@ -2875,6 +2875,21 @@ input[type="file"]::-webkit-file-upload-button:hover {
   transform: scale(0.97);
 }
 
+/* "No accounts added" stands in the middle of the space below the header (user request). */
+.shell:not(.is-locked):has(#dashboardView:not(.is-hidden) > #emptyState:not(.is-hidden)),
+.shell:not(.is-locked):has(#emptyState:not(.is-hidden)) :is(#appView, #dashboardView:not(.is-hidden)) {
+  display: flex;
+  flex-direction: column;
+}
+
+.shell:not(.is-locked):has(#emptyState:not(.is-hidden)) :is(#appView, #dashboardView) {
+  flex: 1;
+}
+
+#emptyState {
+  margin-block: auto;
+  padding-block: 0;
+}
 /* Pull down to sync (user request). Out of sight behind the header until the page is pulled. */
 #dashboardView {
   position: relative;
