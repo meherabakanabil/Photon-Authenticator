@@ -560,7 +560,7 @@ textarea:focus-visible,
 .top-filter-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .quick-select {
@@ -2875,7 +2875,7 @@ input[type="file"]::-webkit-file-upload-button:hover {
   transform: scale(0.97);
 }
 
-/* "No accounts added" stands in the middle of the space below the header (user request). */
+/* "No accounts added" stands in the middle of the whole page (user request). */
 .shell:not(.is-locked):has(#dashboardView:not(.is-hidden) > #emptyState:not(.is-hidden)),
 .shell:not(.is-locked):has(#emptyState:not(.is-hidden)) :is(#appView, #dashboardView:not(.is-hidden)) {
   display: flex;
@@ -2886,10 +2886,16 @@ input[type="file"]::-webkit-file-upload-button:hover {
   flex: 1;
 }
 
+/* The space at the bottom makes up for the header, and for the search box when it is there. */
 #emptyState {
   margin-block: auto;
-  padding-block: 0;
+  padding-block: 0 54px;
 }
+
+#searchToolbar:not(.is-hidden) ~ #emptyState {
+  padding-bottom: 107px;
+}
+
 /* Pull down to sync (user request). Out of sight behind the header until the page is pulled. */
 #dashboardView {
   position: relative;
@@ -2972,6 +2978,15 @@ input[type="file"]::-webkit-file-upload-button:hover {
   .topbar {
     margin: -12px -12px 3px;
     padding: 18px 12px 11px;
+  }
+
+  /* 6px more, because the page padding is 6px less. */
+  #emptyState {
+    padding-bottom: 60px;
+  }
+
+  #searchToolbar:not(.is-hidden) ~ #emptyState {
+    padding-bottom: 113px;
   }
 
   /* 86px cards with the normal 9px gap, as in Default width: exactly five fill the 600px
