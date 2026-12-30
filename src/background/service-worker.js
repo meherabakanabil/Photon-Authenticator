@@ -1,7 +1,7 @@
-import { LOCK_DURATIONS, LOCK_KEY, SCAN_KEY, SESSION_LOCK_KEY } from "../shared/constants.js";
+import { LOCK_DURATIONS, LOCK_KEY, SCAN_KEY, SESSION_LOCK_KEY, WELCOME_KEY } from "../shared/constants.js";
 import { addToInbox, getLockInfo, getLockRemainingMs, isLocked, lockIfExpired, lockVault, requireUnlocked } from "../shared/lock.js";
 import { setActionLockIcon } from "../shared/lock-icon.js";
-import { sessionGet } from "../shared/local-store.js";
+import { localSet, sessionGet } from "../shared/local-store.js";
 import { parseOtpEntriesFromText } from "../shared/otpauth.js";
 import { importQrTextIntoState } from "../shared/qr-import.js";
 import { updateState } from "../shared/storage.js";
@@ -31,7 +31,11 @@ setTimeout(() => lockWithoutPopup().catch(() => {}), RECONNECT_TIME_MS);
 // Tells an open popup what changed. With no popup open there is nobody to tell.
 startDriveSync({ onUpdate: (message) => chrome.runtime.sendMessage(message).catch(() => {}) });
 
-chrome.runtime.onInstalled?.addListener(refresh);
+chrome.runtime.onInstalled?.addListener(({ reason }) => {
+  // Shows the welcome pages when Photon is opened for the first time (popup/welcome.js).
+  if (reason === "install") localSet({ [WELCOME_KEY]: true }).catch(() => {});
+  refresh();
+});
 chrome.runtime.onStartup?.addListener(refresh);
 chrome.alarms?.onAlarm?.addListener((alarm) => {
   if (alarm?.name === LOCK_ALARM_NAME) refresh();
