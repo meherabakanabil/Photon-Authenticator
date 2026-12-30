@@ -202,12 +202,11 @@ svg {
   height: var(--popup-height);
 }
 
-.shell.is-locked {
+.shell:is(.is-locked, .is-welcome) {
   grid-template-rows: minmax(0, 1fr);
 }
 
-.shell.is-locked .topbar,
-.shell.is-locked .action-footer {
+.shell:is(.is-locked, .is-welcome) :is(.topbar, .action-footer) {
   display: none;
 }
 
@@ -1007,10 +1006,6 @@ label.setting-row {
   padding: 2px 14px 14px;
 }
 
-.pin-save-button {
-  grid-column: 1 / -1;
-}
-
 .manual-group-options {
   display: grid;
   gap: 2px;
@@ -1258,6 +1253,7 @@ label.setting-row {
 }
 
 #pinInput[type="password"]:not(:placeholder-shown),
+#settingsOldPin[type="password"]:not(:placeholder-shown),
 #settingsPin[type="password"]:not(:placeholder-shown),
 #settingsPinConfirm[type="password"]:not(:placeholder-shown) {
   font-family: "Photon PIN cursor", "Photon PIN dots", var(--font-ui);
@@ -1291,6 +1287,114 @@ label.setting-row {
   border-color: transparent;
   background: var(--accent);
   color: var(--button-text);
+}
+
+/* -------------------------------------------------------------------- welcome */
+
+/* The welcome pages of the Android app, with its pictures and spacing. The pages sit side by side. */
+.welcome {
+  --welcome-page: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  overflow: hidden;
+  padding: 10px 0 28px;
+}
+
+.welcome-skip {
+  justify-self: end;
+  height: var(--control-height);
+  margin-right: 8px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.welcome-skip:hover {
+  color: var(--accent-text);
+}
+
+.welcome-skip.is-gone {
+  visibility: hidden;
+}
+
+.welcome-pages {
+  display: flex;
+  width: 100%;
+  transform: translateX(calc(var(--welcome-page) * -100%));
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.welcome-page {
+  display: grid;
+  flex: 0 0 100%;
+  align-content: center;
+  justify-items: center;
+  padding: 0 24px 14px;
+  text-align: center;
+}
+
+/* As high as the highest picture, so that every title is at the same height. */
+.welcome-picture {
+  display: grid;
+  place-items: center;
+  height: 112px;
+  margin-bottom: 28px;
+}
+
+.welcome-page h2 {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Room for four lines on every page, for the same reason. */
+.welcome-page p {
+  max-width: 330px;
+  min-height: 6em;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.welcome-dots {
+  display: flex;
+}
+
+.welcome-dot {
+  height: 24px;
+  padding: 8px 4px;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.welcome-dot::before {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--muted) 45%, var(--bg));
+  content: "";
+}
+
+.welcome-dot:hover::before {
+  background: var(--muted);
+}
+
+.welcome-dot[aria-current]::before {
+  width: 22px;
+  background: var(--accent);
+}
+
+.welcome-next {
+  width: 300px;
+  margin-top: 14px;
 }
 
 /* -------------------------------------------------------------- footer and toast */
@@ -1768,6 +1872,14 @@ body:has(#transferView:not(.is-hidden)) .toast {
   text-transform: uppercase;
 }
 
+/* The Groups page has no capital headings: "Your groups" looks like the name of the box above. */
+#settingsView [data-settings-panel-content="groups"] > .list-heading {
+  color: var(--text-2);
+  font-size: 13px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 :is(#settingsView, #importView) .settings-menu > .list-heading:first-child,
 :is(#settingsView, #importView) .settings-panel > .list-heading:first-child {
   margin-top: 0;
@@ -2021,10 +2133,6 @@ body:has(#transferView:not(.is-hidden)) .toast {
   font-size: 13.5px;
 }
 
-:is(#settingsView, #importView) .reset-help {
-  margin-bottom: 12px;
-}
-
 :is(#settingsView, #importView) .pin-entry-row .btn {
   margin-top: 2px;
 }
@@ -2219,6 +2327,7 @@ main#appView:has(> :is(#settingsView, #importView):not(.is-hidden)) {
    so they do not sit tight under the title (user request). */
 main#appView:has(
   > #transferView:not(.is-hidden),
+  > #settingsView:not(.is-hidden) > #settingsMenu:not(.is-hidden),
   > #settingsView:not(.is-hidden) > .settings-panel:not(.is-hidden) > :first-child:not(.list-heading, .field),
   > #importView:not(.is-hidden) > #importMenu:not(.is-hidden),
   > #importView:not(.is-hidden) > :is([data-import-panel="image"], [data-import-panel="manual"], [data-import-panel="scan"]):not(.is-hidden)
@@ -2332,6 +2441,11 @@ main#appView:has(
 
 #settingsView .drive-connected {
   margin-top: 8px;
+}
+
+#settingsView #changePinButton {
+  flex-shrink: 0;
+  min-width: 78px;
 }
 
 #settingsView .drive-row .row-title,

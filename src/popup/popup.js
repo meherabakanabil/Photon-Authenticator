@@ -13,13 +13,14 @@ import { importQrTextIntoState } from "../shared/qr-import.js";
 import { createQrCodeSvg } from "../shared/qr-code.js";
 import { sessionGet, sessionRemove, sessionSet } from "../shared/local-store.js";
 import {
-  getLockInfo, isLocked, lockVault, noteActivity, removeLock, removePasskey, setLockDuration, setPin, setUpPasskey,
+  changePin, getLockInfo, isLocked, lockVault, noteActivity, removeLock, removePasskey, setLockDuration, setPin, setUpPasskey,
   unlockWithPasskey, unlockWithPin
 } from "../shared/lock.js";
 import { backupFilename, createEncryptedBackup, createPlainBackup, parseBackupFile, previewRestoreBackup, restoreBackup } from "../shared/backup.js";
 import { initDrivePanel, isDriveSyncOn, loadDriveStatus, refreshDrivePanel, syncNow } from "./drive-panel.js";
 import { initPullSync } from "./pull-sync.js";
 import { initTrashPanel, openTrashPanel, renderTrash } from "./trash-panel.js";
+import { initWelcome, showsWelcome } from "./welcome.js";
 import { removeExpiredTrash, trashAccounts } from "../shared/trash.js";
 
 // While locked, this page holds no accounts at all, only the settings that the lock screen needs.
@@ -35,6 +36,7 @@ if (!locked) {
     openError = error.message || "Photon could not open your vault.";
   }
 }
+let welcome = !locked && await showsWelcome();
 let visibleAccounts = [];
 let reorderController;
 let pendingImports = [];
@@ -46,6 +48,7 @@ let renderToken = 0;
 let settingsSaveTimer;
 let currentView = "dashboard";
 let currentSettingsPanel = "menu";
+let pinMode = "";
 let currentImportMode = "menu";
 let settingsBackTarget = "";
 let pendingManualGroupId = "";
@@ -75,6 +78,7 @@ if (!passkeysWork) $$("[data-passkey]").forEach((element) => element.classList.a
 if (inOwnWindow()) fitOwnWindow().catch(() => {});
 else if (popupClosesForFiles) document.addEventListener("click", chooseFileInOwnWindow, true);
 bindEvents();
+if (welcome) initWelcome({ onDone: closeWelcome });
 render();
 connectToWorker();
 watchLock();
@@ -164,8 +168,12 @@ function bindEvents() {
   $("#settingsPanelBack").addEventListener("click", () => showSettingsPanel("menu"));
   $("#settingsView").addEventListener("change", handleSettingsAutoSave);
   $("#settingsView").addEventListener("input", handleSettingsAutoInput);
-  $("#savePinButton").addEventListener("click", savePinSettings);
-  $("#clearPopupLock").addEventListener("click", clearPopupLock);
+  $("#pinForm").addEventListener("submit", savePinSettings);
+  $("#cancelPin").addEventListener("click", closePinModal);
+  $("#pinModal").addEventListener("click", (event) => {
+    if (event.target.id === "pinModal") closePinModal();
+  });
+  $("#changePinButton").addEventListener("click", () => openPinModal(lock.needsUpgrade ? "new" : "change"));
   $("#popupGroupForm").addEventListener("submit", createPopupGroup);
   $("#popupGroupsList").addEventListener("click", handlePopupGroupClick);
   $("#popupRenameGroupForm").addEventListener("submit", savePopupGroupRename);
@@ -301,7 +309,7 @@ function normalizeSortMode(mode) {
 // The code page keeps the original stylesheet (code-page.css); every other screen,
 // the lock screen included, uses the redesigned popup.css. Only one sheet is active at a time.
 function syncViewStyles() {
-  const useCodePageStyles = !locked && currentView === "dashboard";
+  const useCodePageStyles = !locked && !welcome && currentView === "dashboard";
   $("#codePageStyles").media = useCodePageStyles ? "all" : "not all";
   $("#appStyles").media = useCodePageStyles ? "not all" : "all";
 }
@@ -311,7 +319,9 @@ function render() {
   syncViewStyles();
   $(".shell").classList.toggle("is-locked", locked);
   $("#lockedView").classList.toggle("is-hidden", !locked);
-  $("#appView").classList.toggle("is-hidden", locked);
+  $(".shell").classList.toggle("is-welcome", welcome);
+  $("#welcomeView").classList.toggle("is-hidden", !welcome);
+  $("#appView").classList.toggle("is-hidden", locked || welcome);
   updateBiometricUnlockState();
   updateLockButtonState();
   checkWorkerVersion();
@@ -330,6 +340,11 @@ function render() {
   } else {
     setTimeout(() => $("#pinInput").focus(), 50);
   }
+}
+
+function closeWelcome() {
+  welcome = false;
+  render();
 }
 
 async function ensureAccountIconMetadata(currentState) {
@@ -1248,6 +1263,7 @@ function showSettingsPanel(panelName) {
   });
   $("#settingsPanelTitle").textContent = settingsPanelTitle(panelName);
   updateHeaderState();
+  closePinModal();
   if (panelName === "drive") refreshDrivePanel();
   if (panelName === "trash") openTrashPanel();
 }
@@ -1414,7 +1430,7 @@ function handleSettingsAutoSave(event) {
   const target = event.target;
   if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
   if (target.id === "popupBackupFile" || target.id === "popupImportPassword" || target.id === "popupBackupPassword") return;
-  if (target.id === "settingsPin" || target.id === "settingsPinConfirm") return;
+  if (target.closest("#pinForm")) return;
   if (target.closest("[data-settings-panel-content='drive'], [data-settings-panel-content='trash']")) return;
   if (target.id === "settingsLockEnabled") return changeRequirePin(target);
   if (target.id === "settingsBiometricEnabled") return changePasskey(target);
@@ -1429,7 +1445,8 @@ function queueSettingsAutoSave(delay = 250) {
 }
 
 function populateLockSettings() {
-  $("#settingsLockEnabled").checked = lock.hasPin;
+  $("#settingsLockEnabled").checked = lock.hasPin || pinMode === "new";
+  $("#changePinRow").classList.toggle("is-hidden", !lock.hasPin && !lock.needsUpgrade);
   $("#settingsBiometricEnabled").checked = lock.hasPasskey;
   $("#settingsLockDuration").value = lock.duration;
   $("#lockUpgradeNotice").classList.toggle("is-hidden", !lock.needsUpgrade);
@@ -1438,13 +1455,13 @@ function populateLockSettings() {
 }
 
 // Runs one change to the lock, then shows the lock as it really is now.
-async function changeLock(change, message) {
+async function changeLock(change, message, showError = (text) => toast(text, true)) {
   try {
     const { passkeyRemoved } = (await change()) || {};
     toast(passkeyRemoved ? "PIN saved. Turn your passkey on again." : message);
     return true;
   } catch (error) {
-    toast(error.message, true);
+    showError(error.message);
     return false;
   } finally {
     lock = await getLockInfo();
@@ -1452,30 +1469,56 @@ async function changeLock(change, message) {
   }
 }
 
-async function savePinSettings() {
-  const input = $("#settingsPin");
-  const confirmation = $("#settingsPinConfirm");
-  const button = $("#savePinButton");
-  if (button.disabled) return;
-  button.disabled = true;
-  const saved = await changeLock(async () => {
-    if (!input.value.trim()) throw new Error("Enter PIN first.");
-    if (!confirmation.value.trim()) throw new Error("Enter PIN again to confirm.");
-    if (input.value.trim() !== confirmation.value.trim()) throw new Error("PIN entries do not match.");
-    return setPin(input.value.trim());
-  }, "PIN saved.");
-  if (saved) {
-    input.value = "";
-    confirmation.value = "";
-  }
-  button.disabled = false;
+// "new" sets the first PIN and "change" replaces it.
+function openPinModal(mode) {
+  const changing = mode === "change";
+  pinMode = mode;
+  $("#pinModalTitle").textContent = changing ? "Change PIN" : "Set PIN";
+  $("#settingsOldPinField").classList.toggle("is-hidden", !changing);
+  $("#pinModal").classList.remove("is-hidden");
+  requestAnimationFrame(() => $(changing ? "#settingsOldPin" : "#settingsPin").focus());
 }
 
+function closePinModal() {
+  pinMode = "";
+  $("#pinModal").classList.add("is-hidden");
+  $("#pinForm").reset();
+  showPinError("");
+  // The switch goes back if no PIN was saved.
+  $("#settingsLockEnabled").checked = lock.hasPin;
+}
+
+function showPinError(message) {
+  $("#pinError").textContent = message;
+}
+
+async function savePinSettings(event) {
+  event.preventDefault();
+  const changing = pinMode === "change";
+  const oldPin = $("#settingsOldPin").value.trim();
+  const pin = $("#settingsPin").value.trim();
+  const confirmation = $("#settingsPinConfirm").value.trim();
+  const button = $("#savePinButton");
+  if (button.disabled) return;
+  showPinError("");
+  button.disabled = true;
+  button.textContent = "Saving...";
+  const saved = await changeLock(async () => {
+    if (changing && !oldPin) throw new Error("Enter your old PIN.");
+    if (!pin) throw new Error("Enter a new PIN.");
+    if (!confirmation) throw new Error("Enter PIN again to confirm.");
+    if (pin !== confirmation) throw new Error("PIN entries do not match.");
+    return changing ? changePin(oldPin, pin) : setPin(pin);
+  }, changing ? "PIN changed." : "PIN saved.", showPinError);
+  if (saved) closePinModal();
+  button.disabled = false;
+  button.textContent = "Save";
+}
+
+// The lock is only on once a PIN is saved. Until then, the switch just opens the window for it.
 function changeRequirePin(toggle) {
-  if (!toggle.checked) return changeLock(removeLock, "The lock is off.");
-  toggle.checked = false;
-  toast("Enter a new PIN above and save it to turn on the lock.", true);
-  $("#settingsPin").focus();
+  if (toggle.checked) return openPinModal("new");
+  if (lock.hasPin) return changeLock(removeLock, lock.hasPasskey ? "PIN and passkey are off." : "PIN is off.");
 }
 
 function changeLockDuration(select) {
@@ -1585,6 +1628,7 @@ async function finishUnlock({ passkeyRemoved = false } = {}) {
   if (lock.needsUpgrade) {
     showView("settings");
     showSettingsPanel("security");
+    openPinModal("new");
   }
   toast(passkeyRemoved ? "Vault unlocked. Turn your passkey on again in Settings." : "Vault unlocked.");
   await afterOpen();
@@ -1639,16 +1683,6 @@ function updateSettingsSaveStatus(message) {
       status.textContent = "Auto-saves";
     }, 1800);
   }
-}
-
-async function clearPopupLock() {
-  if (!lock.enabled) return toast("There is no lock to remove.");
-  const confirmed = await askFirst({
-    title: "Remove lock",
-    text: `${passkeysWork ? "Your PIN and passkey are" : "Your PIN is"} removed, and Photon opens without asking. Your accounts stay in the vault.`,
-    action: "Remove lock"
-  });
-  if (confirmed) await changeLock(removeLock, "Lock cleared.");
 }
 
 // Asks inside the popup. Firefox would show confirm() outside it, and clicking there closes the popup.

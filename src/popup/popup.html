@@ -31,7 +31,8 @@
       <symbol id="i-import" viewBox="-0.18 -0.18 24.36 24.36" stroke-width="2.22"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
       <symbol id="i-export" viewBox="-0.18 -0.18 24.36 24.36" stroke-width="2.22"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
       <symbol id="i-code" viewBox="0.88 0.88 22.25 22.25" stroke-width="2.02"><path d="m16 19 6-7-6-7"/><path d="m8 5-6 7 6 7"/></symbol>
-      <symbol id="i-info" viewBox="-0.35 -0.35 24.71 24.71" stroke-width="2.25"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+      <symbol id="i-info" viewBox="0.94 0.94 22.12 22.12" stroke-width="2.01"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+      <symbol id="i-support" viewBox="0.94 0.94 22.12 22.12" stroke-width="2.01"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4"/><path d="m5.28 5.28 3.89 3.89"/><path d="m14.83 9.17 3.89-3.89"/><path d="m14.83 14.83 3.89 3.89"/><path d="m9.17 14.83-3.89 3.89"/></symbol>
       <symbol id="i-external" viewBox="-0.18 -0.18 24.36 24.36" stroke-width="2.22"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
       <symbol id="i-file" viewBox="-1 -1 26.01 26.01" stroke-width="2.37"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
       <symbol id="i-image" viewBox="-0.18 -0.18 24.36 24.36" stroke-width="2.22"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol>
@@ -177,7 +178,7 @@
           </div>
         </div>
         <div class="lock-hero">
-          <img src="../../assets/lock.png" alt="" class="lock-image">
+          <img src="../../assets/lock.svg" alt="" class="lock-image">
           <h2>Your vault is locked</h2>
         </div>
         <form id="unlockForm" class="pin-form">
@@ -198,6 +199,47 @@
             <span class="biometric-button-text">Unlock with passkey</span>
           </button>
         </form>
+      </section>
+
+      <!-- Shows once, after Photon was installed (welcome.js). -->
+      <section id="welcomeView" class="welcome is-hidden" aria-label="Welcome">
+        <button id="welcomeSkip" class="welcome-skip" type="button">Skip</button>
+        <div class="welcome-pages">
+          <div class="welcome-page">
+            <div class="welcome-picture"><img src="../../assets/logo.png" alt="" width="96" height="96"></div>
+            <h2>Welcome to Photon</h2>
+            <p>Thanks for downloading Photon Authenticator! Protect your online accounts with the best open source authentication extension.</p>
+          </div>
+          <div class="welcome-page">
+            <div class="welcome-picture"><img src="../../assets/lock.svg" alt="" width="112" height="112"></div>
+            <h2>Lock your accounts</h2>
+            <p>Set a PIN and your accounts stay encrypted until you unlock them. Turn it on in Settings.</p>
+          </div>
+          <div class="welcome-page">
+            <div class="welcome-picture"><img src="../../assets/welcome-backup.svg" alt="" width="112" height="112"></div>
+            <h2>Backup and restore</h2>
+            <p>Save all your accounts in one file, encrypted with a password of your own. Import it in another browser or on a new computer.</p>
+          </div>
+          <div class="welcome-page">
+            <div class="welcome-picture"><img src="../../assets/welcome-drive.svg" alt="" width="112" height="112"></div>
+            <h2>Google Drive backup</h2>
+            <p>Keep an encrypted, secure backup in your Google Drive. Sign in on a new computer and your accounts come back. Turn it on in Settings.</p>
+          </div>
+          <div class="welcome-page">
+            <div class="welcome-picture"><img src="../../assets/welcome-groups.svg" alt="" width="112" height="112"></div>
+            <h2>Categories</h2>
+            <p>Organize your authenticators into categories and even change the order with a simple hold and drag.</p>
+          </div>
+        </div>
+        <div class="welcome-dots">
+          <button class="welcome-dot" type="button" aria-label="Page 1"></button>
+          <button class="welcome-dot" type="button" aria-label="Page 2"></button>
+          <button class="welcome-dot" type="button" aria-label="Page 3"></button>
+          <button class="welcome-dot" type="button" aria-label="Page 4"></button>
+          <button class="welcome-dot" type="button" aria-label="Page 5"></button>
+        </div>
+        <button id="welcomeNext" class="btn btn-primary welcome-next" type="button">Next</button>
+        <p id="welcomeStatus" class="sr-only" role="status"></p>
       </section>
 
       <main id="appView">
@@ -425,29 +467,26 @@ otpauth://hotp/Issuer:account?secret=...&amp;counter=1"></textarea>
 
         <section id="settingsView" class="view settings-view is-hidden">
           <div id="settingsMenu" class="settings-menu" aria-label="Settings sections">
-            <p class="list-heading">Protection</p>
-            <div class="list-group">
+            <div class="list-group" role="group" aria-label="Protection">
               <button class="list-row settings-menu-row" type="button" data-settings-panel="security">
                 <span class="row-icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></span>
-                <span class="row-text"><span class="row-title">Security</span><span class="row-sub">PIN<span data-passkey>, Passkey</span> and Auto Lock settings</span></span>
+                <span class="row-text"><span class="row-title">Security</span><span class="row-sub">Secure your data with a PIN<span data-passkey>, passkey,</span> and auto-lock</span></span>
                 <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
               </button>
             </div>
 
-            <p class="list-heading">Display</p>
-            <div class="list-group">
+            <div class="list-group" role="group" aria-label="Display">
               <button class="list-row settings-menu-row" type="button" data-settings-panel="appearance">
                 <span class="row-icon"><svg aria-hidden="true"><use href="#i-contrast"/></svg></span>
-                <span class="row-text"><span class="row-title">Appearance</span><span class="row-sub">Modify App look</span></span>
+                <span class="row-text"><span class="row-title">Appearance</span><span class="row-sub">Customize app theme, look and adjust how the app looks and behaves.</span></span>
                 <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
               </button>
             </div>
 
-            <p class="list-heading">Vault</p>
-            <div class="list-group">
+            <div class="list-group" role="group" aria-label="Vault">
               <button class="list-row settings-menu-row" type="button" data-settings-panel="groups">
                 <span class="row-icon"><svg aria-hidden="true"><use href="#i-layers"/></svg></span>
-                <span class="row-text"><span class="row-title">Groups</span><span class="row-sub">Create, rename and delete groups</span></span>
+                <span class="row-text"><span class="row-title">Groups</span><span class="row-sub">Organize your accounts using groups</span></span>
                 <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
               </button>
               <button class="list-row settings-menu-row" type="button" data-settings-panel="import">
@@ -457,7 +496,7 @@ otpauth://hotp/Issuer:account?secret=...&amp;counter=1"></textarea>
               </button>
               <button class="list-row settings-menu-row" type="button" data-settings-panel="export">
                 <span class="row-icon"><svg aria-hidden="true"><use href="#i-export"/></svg></span>
-                <span class="row-text"><span class="row-title">Export</span><span class="row-sub">Export backup file</span></span>
+                <span class="row-text"><span class="row-title">Export</span><span class="row-sub">Export encrypted .json backup file</span></span>
                 <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
               </button>
               <button class="list-row settings-menu-row" type="button" data-settings-panel="drive">
@@ -476,16 +515,20 @@ otpauth://hotp/Issuer:account?secret=...&amp;counter=1"></textarea>
               </button>
             </div>
 
-            <p class="list-heading">Photon</p>
-            <div class="list-group">
+            <div class="list-group" role="group" aria-label="Photon">
               <button class="list-row settings-menu-row source-code-row" type="button" data-external-url="https://github.com/meherabakanabil/Photon-Authenticator">
                 <span class="row-icon"><svg aria-hidden="true"><use href="#i-code"/></svg></span>
                 <span class="row-text"><span class="row-title">Source code</span><span class="row-sub">Checkout GitHub repository</span></span>
                 <svg class="row-chevron" aria-hidden="true"><use href="#i-external"/></svg>
               </button>
+              <button class="list-row settings-menu-row" type="button" data-external-url="https://pacephoton.com/auth/support/">
+                <span class="row-icon"><svg aria-hidden="true"><use href="#i-support"/></svg></span>
+                <span class="row-text"><span class="row-title">Support</span><span class="row-sub">Fix common problems or report an issue</span></span>
+                <svg class="row-chevron" aria-hidden="true"><use href="#i-external"/></svg>
+              </button>
               <button class="list-row settings-menu-row" type="button" data-settings-panel="about">
                 <span class="row-icon"><svg aria-hidden="true"><use href="#i-info"/></svg></span>
-                <span class="row-text"><span class="row-title">About</span><span class="row-sub">Privacy and Project details</span></span>
+                <span class="row-text"><span class="row-title">About</span><span class="row-sub">Read our privacy policy, terms of use, and app details</span></span>
                 <svg class="row-chevron" aria-hidden="true"><use href="#i-chevron-right"/></svg>
               </button>
             </div>
@@ -549,8 +592,8 @@ otpauth://hotp/Issuer:account?secret=...&amp;counter=1"></textarea>
                 <input id="settingsShowNextCode" class="switch" aria-label="Show next code" type="checkbox" role="switch">
               </div>
               <div class="setting-row">
-                <span class="setting-text"><span class="setting-label">Focus search on open</span></span>
-                <input id="settingsAutoFocusSearch" class="switch" aria-label="Focus search on open" type="checkbox" role="switch">
+                <span class="setting-text"><span class="setting-label">Open app with search activated</span></span>
+                <input id="settingsAutoFocusSearch" class="switch" aria-label="Open app with search activated" type="checkbox" role="switch">
               </div>
               <div class="setting-row">
                 <span class="setting-text"><span class="setting-label">Quick autofill button</span><span class="setting-help">Adds an autofill button to every account row.</span></span>
@@ -560,32 +603,22 @@ otpauth://hotp/Issuer:account?secret=...&amp;counter=1"></textarea>
           </section>
 
           <section class="settings-panel is-hidden" data-settings-panel-content="security">
-            <p class="list-heading">PIN</p>
             <p id="lockUpgradeNotice" class="notice notice-warning is-hidden" role="status">
               <svg aria-hidden="true"><use href="#i-alert"/></svg>
               <span>Set your PIN again. Until then, the lock only hides your accounts and does not encrypt them.</span>
-            </p>
-            <div class="list-group list-group-padded">
-              <div class="field-stack pin-entry-row">
-                <label class="field">
-                  <span class="field-label">New PIN</span>
-                  <input id="settingsPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="6 to 12 digits">
-                </label>
-                <label class="field">
-                  <span class="field-label">Confirm PIN</span>
-                  <input id="settingsPinConfirm" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Enter it again">
-                </label>
-                <button id="savePinButton" class="btn btn-primary btn-block pin-save-button" type="button">Save PIN</button>
-              </div>
-            </div>
-            <p class="notice notice-warning">
-              <svg aria-hidden="true"><use href="#i-alert"/></svg>
-              <span>Your PIN encrypts your accounts. If you forget it, nobody can open them, so keep an encrypted backup.</span>
             </p>
             <div class="list-group">
               <div class="setting-row">
                 <span class="setting-text"><span class="setting-label">Require PIN</span><span class="setting-help">Encrypt the vault with your PIN.</span></span>
                 <input id="settingsLockEnabled" class="switch" aria-label="Require PIN" type="checkbox" role="switch">
+              </div>
+              <div id="changePinRow" class="setting-row is-hidden">
+                <span class="setting-text"><span class="setting-label">Change PIN</span><span class="setting-help">Replace your PIN with a new one.</span></span>
+                <button id="changePinButton" class="btn btn-secondary btn-sm" type="button" aria-label="Change PIN" aria-haspopup="dialog">Change</button>
+              </div>
+              <div class="setting-row" data-passkey>
+                <span class="setting-text"><span class="setting-label">Passkey set up</span><span class="setting-help">Login with fingerprint, Passkey and Touch ID</span></span>
+                <input id="settingsBiometricEnabled" class="switch" aria-label="Passkey set up" type="checkbox" role="switch">
               </div>
               <div class="setting-row">
                 <span class="setting-text"><span class="setting-label">Auto-lock</span></span>
@@ -600,27 +633,41 @@ otpauth://hotp/Issuer:account?secret=...&amp;counter=1"></textarea>
               </div>
             </div>
 
-            <p class="list-heading" data-passkey>Passkey</p>
-            <div class="list-group" data-passkey>
-              <div class="setting-row">
-                <span class="setting-text"><span class="setting-label">Passkey set up</span><span class="setting-help">Login with fingerprint, Passkey and Touch ID</span></span>
-                <input id="settingsBiometricEnabled" class="switch" aria-label="Passkey set up" type="checkbox" role="switch">
-              </div>
-            </div>
-
-            <p class="list-heading">Reset</p>
-            <div class="list-group list-group-padded">
-              <p class="setting-help reset-help">Removes your PIN<span data-passkey> and passkey</span>. Your accounts stay in the vault.</p>
-              <button id="clearPopupLock" class="btn btn-danger btn-block" type="button">Remove lock</button>
+            <div id="pinModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+              <form id="pinForm" class="modal-panel">
+                <div class="modal-header">
+                  <h2 id="pinModalTitle">Set PIN</h2>
+                </div>
+                <label id="settingsOldPinField" class="field is-hidden">
+                  <span class="field-label">Old PIN</span>
+                  <input id="settingsOldPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="The PIN you use now">
+                </label>
+                <label class="field">
+                  <span class="field-label">New PIN</span>
+                  <input id="settingsPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="6 to 12 digits">
+                </label>
+                <label class="field">
+                  <span class="field-label">Confirm PIN</span>
+                  <input id="settingsPinConfirm" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Enter it again">
+                </label>
+                <p class="notice notice-warning">
+                  <svg aria-hidden="true"><use href="#i-alert"/></svg>
+                  <span>Your PIN encrypts your accounts. If you forget it, nobody can open them, so keep an encrypted backup.</span>
+                </p>
+                <p id="pinError" class="form-error" role="alert"></p>
+                <div class="modal-actions">
+                  <button id="cancelPin" class="btn btn-secondary" type="button">Cancel</button>
+                  <button id="savePinButton" class="btn btn-primary" type="submit">Save</button>
+                </div>
+              </form>
             </div>
           </section>
 
           <section class="settings-panel is-hidden" data-settings-panel-content="groups">
-            <p class="list-heading">New group</p>
             <div class="list-group list-group-padded">
               <form id="popupGroupForm" class="field-stack pin-entry-row">
                 <label class="field">
-                  <span class="field-label">Group name</span>
+                  <span class="field-label">New group name</span>
                   <input name="groupName" placeholder="Work, Personal" autocomplete="off">
                 </label>
                 <button class="btn btn-primary btn-block" type="submit">Create</button>

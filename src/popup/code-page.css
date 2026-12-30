@@ -705,19 +705,6 @@ textarea:focus-visible,
   font-weight: 750;
 }
 
-#clearPopupLock {
-  min-height: 36px;
-  border-radius: 9px;
-}
-
-#clearPopupLock:hover,
-#clearPopupLock:focus-visible {
-  background: rgb(255 113 107 / 10%);
-  border-color: rgb(255 113 107 / 62%);
-  color: var(--danger);
-  box-shadow: 0 0 0 3px rgb(255 113 107 / 9%);
-}
-
 .mini-button {
   min-width: 34px;
   height: 34px;
