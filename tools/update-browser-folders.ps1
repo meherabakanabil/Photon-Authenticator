@@ -1,4 +1,4 @@
-# Copies the extension into one folder per browser, next to this project, ready to share.
+# Copies the extension into one folder per browser, inside this project, ready to share.
 # Every folder gets the same src and assets. Only Firefox has a manifest of its own.
 
 $ErrorActionPreference = "Stop"
@@ -26,7 +26,7 @@ foreach ($browser in $manifests.Keys) {
   if ((Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).version -ne $version) {
     throw "The version in $manifest is not $version."
   }
-  $target = "$project ($browser)"
+  $target = "$project\$(Split-Path $project -Leaf) ($browser)"
   $wanted = [ordered]@{ "manifest.json" = $manifest }
   foreach ($name in $files.Keys) { $wanted[$name] = $files[$name] }
 
