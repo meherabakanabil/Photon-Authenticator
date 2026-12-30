@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://pacephoton.com/auth/"><img src=".github/images/banner.png" alt="Photon Authenticator: 2FA codes in your browser. Free, open source and secure." width="840"></a>
+  <a href="https://photonstack.dev/authenticator/"><img src=".github/images/banner.png" alt="Photon Authenticator: 2FA codes in your browser. Free, open source and secure." width="840"></a>
 </p>
 
 <h1 align="center">Photon Authenticator</h1>
@@ -15,11 +15,11 @@
 </p>
 
 <p align="center">
-  <a href="https://pacephoton.com/auth/">Website</a> ·
-  <a href="https://pacephoton.com/auth/download/">Download</a> ·
-  <a href="https://pacephoton.com/auth/how-it-works/">How it works</a> ·
-  <a href="https://pacephoton.com/auth/security/">Security</a> ·
-  <a href="https://pacephoton.com/auth/support/">Support</a>
+  <a href="https://photonstack.dev/authenticator/">Website</a> ·
+  <a href="https://photonstack.dev/authenticator/download/">Download</a> ·
+  <a href="https://photonstack.dev/authenticator/how-it-works/">How it works</a> ·
+  <a href="https://photonstack.dev/authenticator/security/">Security</a> ·
+  <a href="https://photonstack.dev/authenticator/support/">Support</a>
 </p>
 
 <p align="center">
@@ -70,7 +70,7 @@ Chrome and Edge need version 120 or newer.
 
 **Set a PIN.** Without one, the key stays in your browser profile, and anyone who can use your browser can open Photon Authenticator. Nobody can reset a forgotten PIN, so keep an encrypted backup and the recovery codes of your websites.
 
-Read more about [how it works](https://pacephoton.com/auth/how-it-works/), what the extension [can and cannot protect](https://pacephoton.com/auth/security/), and the [privacy policy](https://pacephoton.com/auth/privacy/).
+Read more about [how it works](https://photonstack.dev/authenticator/how-it-works/), what the extension [can and cannot protect](https://photonstack.dev/authenticator/security/), and the [privacy policy](https://photonstack.dev/authenticator/privacy/).
 
 ### Permissions
 
@@ -101,7 +101,7 @@ npm test
 
 ## Help
 
-- **Something does not work?** Look at the [support page](https://pacephoton.com/auth/support/) or [report an issue](https://github.com/meherabakanabil/Photon-Authenticator/issues/new). Please never post setup keys, codes or backup files.
+- **Something does not work?** Look at the [support page](https://photonstack.dev/authenticator/support/) or [report an issue](https://github.com/meherabakanabil/Photon-Authenticator/issues/new). Please never post setup keys, codes or backup files.
 - **Found a security problem?** Tell the [developer](https://meherabhossain.com/contact) privately instead of opening an issue.
 
 ## License
