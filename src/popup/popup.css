@@ -1342,8 +1342,8 @@ label.setting-row {
 .welcome-picture {
   display: grid;
   place-items: center;
-  height: 112px;
-  margin-bottom: 28px;
+  height: 84px;
+  margin-bottom: 24px;
 }
 
 .welcome-page h2 {
