@@ -100,7 +100,7 @@ export function setLockDuration(duration) {
 
 // Sets the first PIN, or a new one. Returns whether the passkey has to be set up again.
 export async function setPin(pin) {
-  if (!/^\d{6,12}$/.test(pin)) throw new Error("PIN must be 6 to 12 digits.");
+  checkNewPin(pin);
   return exclusive(async () => {
     const lock = await getLock();
     if (lock.mode === "pin") {
@@ -113,6 +113,19 @@ export async function setPin(pin) {
   });
 }
 
+// Wrong old PINs count like wrong ones on the lock page, so they cannot be guessed here either.
+export async function changePin(oldPin, pin) {
+  checkNewPin(pin);
+  await requireUnlocked();
+  await unlockWithPin(oldPin).catch((error) => {
+    throw error.message === "PIN did not match." ? new Error("The old PIN is not right.") : error;
+  });
+  return setPin(pin);
+}
+
+function checkNewPin(pin) {
+  if (!/^\d{6,12}$/.test(pin)) throw new Error("PIN must be 6 to 12 digits.");
+}
 export function unlockWithPin(pin) {
   return exclusive(async () => {
     const lock = await getLock();

@@ -2,6 +2,7 @@ export const STORAGE_KEY = "photon:vault";
 export const DRIVE_SYNC_KEY = "photon:drive-sync";
 export const LOCK_KEY = "photon:lock";
 export const INBOX_KEY = "photon:inbox";
+export const WELCOME_KEY = "photon:welcome";
 // In session storage, which is in memory only.
 export const SESSION_LOCK_KEY = "photon:lock-session";
 export const LOCK_ACTIVITY_KEY = "photon:lock-activity";
