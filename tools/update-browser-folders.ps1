@@ -1,14 +1,13 @@
 # Copies the extension into one folder per browser, inside this project, ready to share.
-# Every folder gets the same src and assets. Only Firefox has a manifest of its own.
+# Every folder gets the same files.
 
 $ErrorActionPreference = "Stop"
 $project = Split-Path $PSScriptRoot -Parent
 $manifests = [ordered]@{
-  Chrome  = "manifest.json"
-  Edge    = "manifest.json"
-  Brave   = "manifest.json"
-  Opera   = "manifest.json"
-  Firefox = "browsers\firefox\manifest.json"
+  Chrome = "manifest.json"
+  Edge   = "manifest.json"
+  Brave  = "manifest.json"
+  Opera  = "manifest.json"
 }
 $unused = @("assets\lock_icon.png", "assets\lock.png")
 
