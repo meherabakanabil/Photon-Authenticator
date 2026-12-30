@@ -10,7 +10,7 @@ $manifests = [ordered]@{
   Opera   = "manifest.json"
   Firefox = "browsers\firefox\manifest.json"
 }
-$unused = @("assets\lock_icon.png")
+$unused = @("assets\lock_icon.png", "assets\lock.png")
 
 $files = [ordered]@{}
 foreach ($folder in "src", "assets") {
