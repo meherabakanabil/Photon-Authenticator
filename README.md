@@ -55,9 +55,6 @@ Chrome and Edge need version 120 or newer.
 > [!IMPORTANT]
 > **To update**, save an encrypted backup first (Settings, then Export). Then replace the files in the same folder and click reload on the extensions page. Do not remove the extension or move its folder, because that also removes your accounts.
 
-> [!NOTE]
-> Google Drive backup is still being tested, so Google may refuse the sign-in for now. Until then, use an encrypted backup file.
-
 ## Security
 
 | What | How |
