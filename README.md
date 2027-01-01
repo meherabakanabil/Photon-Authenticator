@@ -45,7 +45,9 @@ There are no ads, no analytics and no sign-up. Codes are made on your device, so
 
 ## Install
 
-Photon Authenticator is not in the browser stores yet, so you add it by hand. It takes about a minute.
+**Microsoft Edge:** get it from the [Edge Add-ons store](https://microsoftedge.microsoft.com/addons/detail/moakaomfcjhpgdnnfnalcjpifphpejfg). Updates are installed for you.
+
+**Chrome, Brave and Opera:** add it by hand. It takes about a minute.
 
 1. Download [photon-authenticator-1.1.0.zip](https://github.com/photonstackdev/Photon-Authenticator/releases/download/v1.1.0/photon-authenticator-1.1.0.zip). It is one file for Chrome, Edge, Brave and Opera.
 2. Unzip it into a folder that you will keep. Photon Authenticator runs from that folder.
@@ -56,7 +58,7 @@ Photon Authenticator is not in the browser stores yet, so you add it by hand. It
 Chrome and Edge need version 120 or newer.
 
 > [!IMPORTANT]
-> **To update**, save an encrypted backup first (Settings, then Export). Then replace the files in the same folder and click reload on the extensions page. Do not remove the extension or move its folder, because that also removes your accounts.
+> **To update a version you added by hand**, save an encrypted backup first (Settings, then Export). Then replace the files in the same folder and click reload on the extensions page. Do not remove the extension or move its folder, because that also removes your accounts.
 
 ## Security
 
