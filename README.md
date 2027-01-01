@@ -1,8 +1,4 @@
-<p align="center">
-  <a href="https://photonstack.dev/authenticator/"><img src=".github/images/website-preview.png" alt="Photon Authenticator. Free, open source and true encrypted 2 Factor Authenticator. No servers, no tracking, works offline." width="840"></a>
-</p>
-
-<h1 align="center">Photon Authenticator</h1>
+<h1 align="center"><img src="assets/logo.png" alt="" width="44" height="44" align="absmiddle">&nbsp; Photon Authenticator</h1>
 
 <p align="center">
   An open source, secure, local first 2 factor authenticator extension for your browser.
@@ -20,6 +16,10 @@
   <a href="https://photonstack.dev/authenticator/how-it-works/">How it works</a> ·
   <a href="https://photonstack.dev/authenticator/security/">Security</a> ·
   <a href="https://photonstack.dev/authenticator/support/">Support</a>
+</p>
+
+<p align="center">
+  <a href="https://photonstack.dev/authenticator/"><img src=".github/images/website-preview.png" alt="Photon Authenticator. Free, open source and true encrypted 2 Factor Authenticator. No servers, no tracking, works offline." width="840"></a>
 </p>
 
 ## Features
