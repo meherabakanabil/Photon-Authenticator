@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://photonstack.dev/authenticator/"><img src=".github/images/banner.png" alt="Photon Authenticator. Free, open source and true encrypted 2 Factor Authenticator. No servers, no tracking, and it works offline." width="840"></a>
+  <a href="https://photonstack.dev/authenticator/"><img src=".github/images/website-preview.png" alt="Photon Authenticator. Free, open source and true encrypted 2 Factor Authenticator. No servers, no tracking, works offline." width="840"></a>
 </p>
 
 <h1 align="center">Photon Authenticator</h1>
