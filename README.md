@@ -47,7 +47,7 @@ There are no ads, no analytics and no sign-up. Codes are made on your device, so
 
 Photon Authenticator is not in the browser stores yet, so you add it by hand. It takes about a minute.
 
-1. Download [photon-authenticator-1.0.0.zip](https://github.com/photonstackdev/Photon-Authenticator/releases/download/v1.0.0/photon-authenticator-1.0.0.zip). It is one file for Chrome, Edge, Brave and Opera.
+1. Download [photon-authenticator-1.1.0.zip](https://github.com/photonstackdev/Photon-Authenticator/releases/download/v1.1.0/photon-authenticator-1.1.0.zip). It is one file for Chrome, Edge, Brave and Opera.
 2. Unzip it into a folder that you will keep. Photon Authenticator runs from that folder.
 3. Open the extensions page: `chrome://extensions`. This address works in all four browsers.
 4. Turn on **Developer mode**.

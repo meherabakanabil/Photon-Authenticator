@@ -1,6 +1,6 @@
 {
   "name": "photon-authenticator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A secure local-first Chrome MV3 authenticator extension for OTP codes.",
   "type": "module",
   "private": true,

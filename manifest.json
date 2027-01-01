@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Photon Authenticator",
   "description": "An open source, secure, local first 2 factor authenticator extension for your browser.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyAG1Rmi4SXTbkVGyyYK2q4Z6uDt7CdwMqfWoCqwQYQ2yRPU+t9BCFDWkB8bJKRiTWZd8fvmEy+TZGGhftafgh9X+ggMUD8as0nL2zaHfFtrxnWxQ7SwHj4HAnt/uP5DP1CPcccFb7P3MX98dXsiz0R1KNeCGGdCnYQi9U25xuwL7RQ2PnvoUDqamLhhdf6vRb1F8mL02Qe4xm+YrNK3CZlT2pV7KiRBsvxD1McnQxPYUedxjQQc7VFvKwSDl2D5bRWdi9PyfCILywUbBFsLNPcEz+taQafgrrEI4YG367IGYPhiZKxAhQCptBq6P/mbVh3LNhX4U+PyisPFGjUvd9QIDAQAB",
   "minimum_chrome_version": "120",
   "icons": {
