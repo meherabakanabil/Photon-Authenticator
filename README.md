@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://photonstack.dev/authenticator/"><img src=".github/images/banner.png" alt="Photon Authenticator: 2FA codes in your browser. Free, open source and secure." width="840"></a>
+  <a href="https://photonstack.dev/authenticator/"><img src=".github/images/banner.png" alt="Photon Authenticator. Free, open source and true encrypted 2 Factor Authenticator. No servers, no tracking, and it works offline." width="840"></a>
 </p>
 
 <h1 align="center">Photon Authenticator</h1>
@@ -22,11 +22,14 @@
   <a href="https://photonstack.dev/authenticator/support/">Support</a>
 </p>
 
-<p align="center">
-  <img src=".github/images/screens.png" alt="Three screens: the list of codes, the settings page and the window for setting a PIN" width="840">
-</p>
-
 ## Features
+
+<p align="center">
+  <img src=".github/images/autofill.png" alt="One click, and the code autofills: the 6-digit code of an account appears in the boxes of a sign-in page" width="410">
+  <img src=".github/images/import.png" alt="Move in with the accounts you have: from a backup file, QR images or otpauth links" width="410">
+  <img src=".github/images/private-codes.png" alt="See one code ahead, or hide them all: one account shows the next code, another shows dots instead of digits" width="410">
+  <img src=".github/images/drive-backup.png" alt="Encrypted before it leaves your device: accounts are locked with your password, then saved in your Google Drive" width="410">
+</p>
 
 - **Copy or autofill:** click an account to copy its code, or press Autofill and the code goes into the box on the sign-in page.
 - **Easy import:** QR images, `otpauth` links and backup files. The export QR codes of Google Authenticator work too.
@@ -56,6 +59,10 @@ Chrome and Edge need version 120 or newer.
 > **To update**, save an encrypted backup first (Settings, then Export). Then replace the files in the same folder and click reload on the extensions page. Do not remove the extension or move its folder, because that also removes your accounts.
 
 ## Security
+
+<p align="center">
+  <img src=".github/images/lock.png" alt="Locked means encrypted: the lock page asks for the PIN, with encrypted text behind it" width="620">
+</p>
 
 | What | How |
 | --- | --- |
