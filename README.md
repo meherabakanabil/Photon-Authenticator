@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/meherabakanabil/Photon-Authenticator/releases/latest"><img src="https://img.shields.io/github/v/release/meherabakanabil/Photon-Authenticator?label=version&color=17a673" alt="Latest version"></a>
+  <a href="https://github.com/photonstackdev/Photon-Authenticator/releases/latest"><img src="https://img.shields.io/github/v/release/photonstackdev/Photon-Authenticator?label=version&color=17a673" alt="Latest version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-17a673" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/browsers-Chrome%20%7C%20Edge%20%7C%20Brave%20%7C%20Opera-17a673" alt="Works in Chrome, Edge, Brave and Opera">
 </p>
@@ -44,7 +44,7 @@ There are no ads, no analytics and no sign-up. Codes are made on your device, so
 
 Photon Authenticator is not in the browser stores yet, so you add it by hand. It takes about a minute.
 
-1. Download the zip for your browser: [Chrome](https://github.com/meherabakanabil/Photon-Authenticator/releases/download/v1.0.0/photon-authenticator-1.0.0-chrome.zip), [Edge](https://github.com/meherabakanabil/Photon-Authenticator/releases/download/v1.0.0/photon-authenticator-1.0.0-edge.zip), [Brave](https://github.com/meherabakanabil/Photon-Authenticator/releases/download/v1.0.0/photon-authenticator-1.0.0-brave.zip) or [Opera](https://github.com/meherabakanabil/Photon-Authenticator/releases/download/v1.0.0/photon-authenticator-1.0.0-opera.zip).
+1. Download the zip for your browser: [Chrome](https://github.com/photonstackdev/Photon-Authenticator/releases/download/v1.0.0/photon-authenticator-1.0.0-chrome.zip), [Edge](https://github.com/photonstackdev/Photon-Authenticator/releases/download/v1.0.0/photon-authenticator-1.0.0-edge.zip), [Brave](https://github.com/photonstackdev/Photon-Authenticator/releases/download/v1.0.0/photon-authenticator-1.0.0-brave.zip) or [Opera](https://github.com/photonstackdev/Photon-Authenticator/releases/download/v1.0.0/photon-authenticator-1.0.0-opera.zip).
 2. Unzip it into a folder that you will keep. Photon Authenticator runs from that folder.
 3. Open the extensions page: `chrome://extensions`, `edge://extensions`, `brave://extensions` or `opera://extensions`.
 4. Turn on **Developer mode**.
@@ -98,7 +98,7 @@ npm test
 
 ## Help
 
-- **Something does not work?** Look at the [support page](https://photonstack.dev/authenticator/support/) or [report an issue](https://github.com/meherabakanabil/Photon-Authenticator/issues/new). Please never post setup keys, codes or backup files.
+- **Something does not work?** Look at the [support page](https://photonstack.dev/authenticator/support/) or [report an issue](https://github.com/photonstackdev/Photon-Authenticator/issues/new). Please never post setup keys, codes or backup files.
 - **Found a security problem?** Tell the [developer](https://meherabhossain.com/contact) privately instead of opening an issue.
 
 ## License
